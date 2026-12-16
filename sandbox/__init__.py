@@ -7,11 +7,11 @@ Public API:
     result = judge_many(code, "python", tests)
 """
 from .judge import judge, judge_batch
-from .batched import judge_many
+from .batched import judge_many, run_many
 from .types import TestCase, VERDICTS
 from .compare import compare_output
 from . import ns_guard
 
-__all__ = ["judge", "judge_batch", "judge_many", "TestCase", "VERDICTS",
+__all__ = ["judge", "judge_batch", "judge_many", "run_many", "TestCase", "VERDICTS",
            "compare_output", "ns_guard"]
 __version__ = "0.1.0"

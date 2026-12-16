@@ -205,3 +205,81 @@ def judge_many(
         return result
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+
+def run_many(
+    code: str,
+    lang: str,
+    inputs,
+    time_limit_s: Optional[float] = None,
+    mem_limit_mb: Optional[float] = None,
+    *,
+    py_time_mult: Optional[float] = None,
+    isolate: Optional[bool] = None,
+) -> List[Dict[str, Any]]:
+    """Run *code* on each input in ONE sandbox and return the raw runs.
+
+    Used by the stress-tester, where the expected output is produced by a brute
+    force solution rather than stored with the problem.
+    """
+    lang_key = _norm_lang(lang)
+    inputs = list(inputs)
+    if not inputs:
+        return []
+    time_limit_s = config.DEFAULT_TIME_LIMIT_S if time_limit_s is None else float(time_limit_s)
+    mem_limit_mb = config.DEFAULT_MEM_LIMIT_MB if mem_limit_mb is None else float(mem_limit_mb)
+    isolate = config.ISOLATE if isolate is None else bool(isolate)
+    eff_limit = effective_time_limit(lang_key, time_limit_s, py_time_mult)
+
+    workdir = tempfile.mkdtemp(prefix="cpagent-run-many-")
+    try:
+        shutil.copyfile(HARNESS, os.path.join(workdir, "harness.py"))
+        if lang_key == "python":
+            name = "solution.py"
+            with open(os.path.join(workdir, name), "w", encoding="utf-8") as fh:
+                fh.write(code)
+            argv = [config.PYTHON_BIN, "-I", "-B", name]
+        else:
+            binary, log_text, _ = compiler.compile_cpp(code, isolate=isolate)
+            if binary is None:
+                raise ValueError(f"compile failed: {log_text[:200]}")
+            name = "solution.bin"
+            shutil.copyfile(binary, os.path.join(workdir, name))
+            os.chmod(os.path.join(workdir, name), 0o755)
+            argv = ["./" + name]
+
+        entries = []
+        for idx, text in enumerate(inputs):
+            fname = f"t{idx}.in"
+            with open(os.path.join(workdir, fname), "w", encoding="utf-8") as fh:
+                fh.write(text)
+            entries.append({"id": f"t{idx}", "input": fname})
+
+        manifest = {
+            "time_limit_s": eff_limit,
+            "mem_limit_mb": float(mem_limit_mb),
+            "poll_s": 0.003,
+            "solutions": [{"id": "s0", "argv": argv}],
+            "tests": entries,
+        }
+        with open(os.path.join(workdir, "manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh)
+
+        budget = max(5.0, eff_limit * len(inputs) * 1.2 + 10.0)
+        run = runner.run_program(
+            [config.PYTHON_BIN, "-I", "-B", "harness.py", "manifest.json", "result.json"],
+            workdir,
+            b"",
+            time_limit_s=budget,
+            mem_limit_mb=max(512.0, mem_limit_mb * 2.0),
+            isolate=isolate,
+            wall_grace_s=5.0,
+        )
+        payload_path = os.path.join(workdir, "result.json")
+        if not os.path.exists(payload_path):
+            raise RuntimeError(f"run_many failed: {(run.stderr or run.infra_error or '')[:300]}")
+        with open(payload_path, "r", encoding="utf-8") as fh:
+            payload = json.load(fh)
+        by_id = {e["id"]: e for e in payload["solutions"][0]["tests"]}
+        return [by_id.get(f"t{i}", {}) for i in range(len(inputs))]
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)

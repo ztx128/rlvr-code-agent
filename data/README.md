@@ -219,13 +219,26 @@ docs/validation-report.json                       校验与清理报告
 
 ```bash
 $V data/select_bucket.py --suffix .clean --write-jsonl
-# 产出
-#   data/processed/buckets/grpo_800_1600.txt / .jsonl     2117 题
-#   data/processed/buckets/sft_all.txt                    2520 题
-#   data/processed/buckets/sft_other_rated_optional.txt    243 题
-#   data/processed/buckets/sft_unrated_optional.txt        160 题
-#   data/processed/buckets/summary.json                    计数与策略
+# 产出（dev 先从 800-1600 池子里切走，剩下的才进训练）
+#   data/processed/buckets/dev_heldout.txt / .jsonl         200 题（seed=11，只做评测）
+#   data/processed/buckets/grpo_train.txt                   1917 题
+#   data/processed/buckets/grpo_800_1600.jsonl              1917 题（GRPO 训练唯一入口）
+#   data/processed/buckets/sft_all.txt                      2320 题
+#   data/processed/buckets/sft_other_rated_optional.txt      243 题
+#   data/processed/buckets/sft_unrated_optional.txt          160 题
+#   data/processed/buckets/summary.json                     计数与策略
 ```
+
+**dev 集的约束**：从 800-1600 桶随机（seed=11）抽 200 题，**不出现在任何 SFT 数据与
+GRPO 训练集**里，评测时用它们的 `holdout_tests`。因此训练集是 2117-200 = **1917**。
+
+**评测集约定**：
+
+| 集合 | 题量 | 用途 |
+|---|---|---|
+| `test` | 130（其中 800-1600 共 50） | 主评测，重点看那 50 题 |
+| `dev` | 200 | 主评测（留出集） |
+| `valid` | 85 | 仅训练中途的快速检查 |
 
 下游按文件取用，不靠运行时过滤，避免"忘记过滤把 unrated 混进 GRPO"：
 

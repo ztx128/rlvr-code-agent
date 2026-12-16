@@ -1,0 +1,398 @@
+{
+  "backend": "strong",
+  "model": "deepseek-v4.1-flash",
+  "split": "valid",
+  "n": 20,
+  "passed": 10,
+  "pass_rate": 50.0,
+  "pass_rate_ci95": [
+    25.0,
+    70.0
+  ],
+  "avg_iterations": 2.05,
+  "avg_prompt_tokens": 6005.1,
+  "avg_completion_tokens": 4617.9,
+  "avg_reasoning_tokens": 0.0,
+  "wall_seconds": 533.1,
+  "client_summary": {
+    "calls": 106,
+    "failures": 0,
+    "retries": 0,
+    "prompt_tokens": 120102,
+    "completion_tokens": 92359,
+    "reasoning_tokens": 0,
+    "priced": false,
+    "cost_estimate": null
+  },
+  "config": {
+    "max_iter": 3,
+    "enable_stress": false,
+    "enable_reflect": true,
+    "lang": "python",
+    "time_limit_s": 2.0,
+    "mem_limit_mb": 256,
+    "stress_rounds": 8
+  },
+  "rows": [
+    {
+      "id": "codeforces_1555_C_edbc9758",
+      "rating": 1300,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 2364,
+        "completion_tokens": 866,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 6.11
+    },
+    {
+      "id": "codeforces_1572_C_e0320773",
+      "rating": 2700,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "WA",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 7201,
+        "completion_tokens": 1620,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 12.71
+    },
+    {
+      "id": "codeforces_1566_H_d51baa93",
+      "rating": 3200,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "WA",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 17503,
+        "completion_tokens": 11522,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 61.8
+    },
+    {
+      "id": "codeforces_1552_D_7638f833",
+      "rating": 1800,
+      "rating_bucket": "other_rated",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 2508,
+        "completion_tokens": 1255,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 8.68
+    },
+    {
+      "id": "codeforces_1560_A_30541565",
+      "rating": 800,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 1432,
+        "completion_tokens": 433,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 3.79
+    },
+    {
+      "id": "codeforces_1572_E_6b6e67b7",
+      "rating": 3000,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "CE",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 8832,
+        "completion_tokens": 12955,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 65.07
+    },
+    {
+      "id": "codeforces_1562_E_44815966",
+      "rating": 2500,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "CE",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 11208,
+        "completion_tokens": 10565,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 53.88
+    },
+    {
+      "id": "codeforces_1569_D_d40d30d6",
+      "rating": 1900,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "CE",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 10787,
+        "completion_tokens": 12983,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 64.09
+    },
+    {
+      "id": "codeforces_1551_B1_98b17c1c",
+      "rating": 800,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 2681,
+        "completion_tokens": 545,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 5.09
+    },
+    {
+      "id": "codeforces_1548_D1_eec97595",
+      "rating": 2300,
+      "rating_bucket": "other_rated",
+      "iterations": 2,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 5806,
+        "completion_tokens": 4847,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 28.17
+    },
+    {
+      "id": "codeforces_1572_F_00f3d332",
+      "rating": 3400,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "CE",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 9633,
+        "completion_tokens": 12898,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 72.89
+    },
+    {
+      "id": "codeforces_1555_F_a082983d",
+      "rating": 2700,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "WA",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 6580,
+        "completion_tokens": 1922,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 13.38
+    },
+    {
+      "id": "codeforces_1567_B_44b415b1",
+      "rating": 1000,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 2085,
+        "completion_tokens": 665,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 5.15
+    },
+    {
+      "id": "codeforces_1555_A_b6274665",
+      "rating": 900,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 2434,
+        "completion_tokens": 489,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 4.5
+    },
+    {
+      "id": "codeforces_1553_I_35d9bb4c",
+      "rating": 3400,
+      "rating_bucket": "other_rated",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "CE",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 7501,
+        "completion_tokens": 12999,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 66.7
+    },
+    {
+      "id": "codeforces_1573_A_7b1b68dd",
+      "rating": 800,
+      "rating_bucket": "800-1600",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "WA",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 7425,
+        "completion_tokens": 1639,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 15.48
+    },
+    {
+      "id": "codeforces_1574_C_e42b6ad1",
+      "rating": 1300,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 3018,
+        "completion_tokens": 832,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 12.57
+    },
+    {
+      "id": "codeforces_1560_D_6f9526da",
+      "rating": 1300,
+      "rating_bucket": "800-1600",
+      "iterations": 3,
+      "solved_in_graph": false,
+      "stop_reason": "max_iter",
+      "eval_verdict": "WA",
+      "eval_passed": 0,
+      "eval_total": 10,
+      "passed_eval": false,
+      "usage": {
+        "prompt_tokens": 7101,
+        "completion_tokens": 1098,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 11.89
+    },
+    {
+      "id": "codeforces_1553_A_2f16c53b",
+      "rating": 800,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 1415,
+        "completion_tokens": 473,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 4.31
+    },
+    {
+      "id": "codeforces_1567_C_37ef6d0b",
+      "rating": 1600,
+      "rating_bucket": "800-1600",
+      "iterations": 1,
+      "solved_in_graph": true,
+      "stop_reason": "passed",
+      "eval_verdict": "AC",
+      "eval_passed": 10,
+      "eval_total": 10,
+      "passed_eval": true,
+      "usage": {
+        "prompt_tokens": 2588,
+        "completion_tokens": 1753,
+        "reasoning_tokens": 0
+      },
+      "elapsed_s": 13.32
+    }
+  ]
+}
