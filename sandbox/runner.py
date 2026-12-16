@@ -21,15 +21,19 @@ import os
 import signal
 import subprocess
 import tempfile
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence
 
-from . import config, isolation
+from . import config, isolation, ns_guard
 
 log = logging.getLogger(__name__)
 
 _CLK_TCK = os.sysconf("SC_CLK_TCK")
+
+# Global cap on concurrently running sandboxes; see config.MAX_CONCURRENT_RUNS.
+_RUN_SLOTS = threading.BoundedSemaphore(max(1, config.MAX_CONCURRENT_RUNS))
 
 
 @dataclass
@@ -45,6 +49,7 @@ class RunResult:
     killed_reason: str  # "", "wall_timeout", "rss_limit", "output_limit"
     isolated: bool
     output_truncated: bool
+    infra_error: str = ""
     cmd: List[str] = field(default_factory=list)
 
 
@@ -284,7 +289,8 @@ def run_program(
     peak_rss_mb = 0.0
     cpu_ms = 0.0
 
-    with open(stdin_path, "rb") as fin, open(out_path, "wb") as fout, open(err_path, "wb") as ferr:
+    ns_guard.before_spawn()
+    with _RUN_SLOTS, open(stdin_path, "rb") as fin, open(out_path, "wb") as fout, open(err_path, "wb") as ferr:
         proc = subprocess.Popen(
             cmd,
             stdin=fin,
@@ -340,6 +346,13 @@ def run_program(
     except OSError:
         pass
 
+    infra_error = ""
+    if stderr.startswith("bwrap:") or "Creating new namespace failed" in stderr:
+        infra_error = stderr.strip().splitlines()[0][:200]
+    if infra_error:
+        ns_guard.report_infra_failure(infra_error)
+    else:
+        ns_guard.report_success()
     rc = proc.returncode if proc.returncode is not None else -9
     # bwrap's pid-1 init reports a signal death as 128+signal instead of
     # propagating the signal; normalise it back to a negative return code.
@@ -359,5 +372,6 @@ def run_program(
         killed_reason=killed_reason,
         isolated=isolated,
         output_truncated=out_truncated or err_truncated or killed_reason == "output_limit",
+        infra_error=infra_error,
         cmd=list(cmd),
     )

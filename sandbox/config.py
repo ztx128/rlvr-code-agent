@@ -63,6 +63,14 @@ OUTPUT_LIMIT_BYTES = _env_int("CPAGENT_OUTPUT_LIMIT_BYTES", 8 * 1024 * 1024)
 # RLIMIT_NPROC is only set inside the sandbox (user namespace). Applying it in
 # fallback mode would count the caller's real user and can wedge the session.
 NPROC = _env_int("CPAGENT_NPROC", 64)
+# WSL2 degrades badly when many namespaces are created at once (measured:
+# 0/300 failures sequentially, 400/400 at 8-way concurrency, and the failure
+# persists for minutes). Cap concurrent sandbox processes process-wide.
+MAX_CONCURRENT_RUNS = _env_int("CPAGENT_MAX_CONCURRENT_RUNS", 4)
+# WSL2 caps the total user namespaces a session can create (62892 on this
+# box) and drains the counter slowly. Stay well under it; ns_guard slows
+# down near the budget and pauses on failure.
+NS_BUDGET = _env_int("CPAGENT_NS_BUDGET", 40000)
 
 # ---- compile ----
 COMPILE_TIMEOUT_S = _env_float("CPAGENT_COMPILE_TIMEOUT_S", 30.0)

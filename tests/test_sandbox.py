@@ -19,7 +19,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from sandbox import TestCase, compare_output, judge, judge_batch  # noqa: E402
+from sandbox import TestCase, compare_output, judge, judge_batch, judge_many  # noqa: E402
 from sandbox.compare import first_diff, split_lines  # noqa: E402
 
 # Keep every test cheap: limits are deliberately tiny.
@@ -386,6 +386,57 @@ class TestBatch(unittest.TestCase):
     def test_invalid_source_rejected(self):
         with self.assertRaises(ValueError):
             TestCase(input="", expected="", source="generated")
+
+
+class TestBatchedJudge(unittest.TestCase):
+    """judge_many runs all tests inside ONE sandbox invocation."""
+
+    def test_many_ac_all_tests(self):
+        tests = [T("1 2\n", "3\n"), T("5 5\n", "10\n"), T("-1 1\n", "0\n")]
+        res = judge_many(PY_AC, "python", tests, TL, MEM)
+        self.assertEqual(res["verdict"], "AC", res)
+        self.assertEqual((res["passed"], res["total"]), (3, 3))
+        self.assertEqual(len(res["per_test"]), 3)
+        self.assertTrue(res["batched"])
+
+    def test_many_wa_on_second_test(self):
+        # PY_WA prints a*b: first case correct, second diverges, third skipped.
+        tests = [T("1 3\n", "3\n"), T("3 4\n", "7\n"), T("0 0\n", "0\n")]
+        res = judge_many(PY_WA, "python", tests, TL, MEM)
+        self.assertEqual(res["verdict"], "WA", res)
+        self.assertEqual(res["passed"], 1)
+        self.assertEqual(res["per_test"][1]["verdict"], "WA")
+        self.assertEqual(res["first_fail"]["actual"].strip(), "12")
+        self.assertEqual(res["per_test"][2]["verdict"], "SKIP")
+
+    def test_many_tle(self):
+        res = judge_many(PY_TLE, "python", [T("", "")], TL, MEM, py_time_mult=1.0)
+        self.assertEqual(res["verdict"], "TLE", res)
+
+    def test_many_python_ce(self):
+        res = judge_many(PY_CE, "python", [T("1\n", "1\n")], TL, MEM)
+        self.assertEqual(res["verdict"], "CE", res)
+        self.assertIn("SyntaxError", res["compile_error"])
+
+    def test_many_cpp_ce(self):
+        res = judge_many(CPP_CE, "cpp", [T("1\n", "1\n")], TL, MEM)
+        self.assertEqual(res["verdict"], "CE", res)
+
+    def test_many_cpp_ac(self):
+        res = judge_many(CPP_AC, "cpp", [T("1 2\n", "3\n"), T("4 5\n", "9\n")], TL, MEM)
+        self.assertEqual(res["verdict"], "AC", res)
+        self.assertEqual(res["passed"], 2)
+
+    def test_many_matches_single_test_judge(self):
+        tests = [T("7 8\n", "15\n"), T("1 1\n", "2\n")]
+        many = judge_many(PY_AC, "python", tests, TL, MEM)
+        one = judge(PY_AC, "python", tests[1:], TL, MEM)
+        self.assertEqual(many["verdict"], one["verdict"])
+        self.assertEqual(many["per_test"][1]["verdict"], one["per_test"][0]["verdict"])
+
+    def test_many_mle(self):
+        res = judge_many(PY_MLE, "python", [T("", "")], TL, MEM, py_time_mult=1.0)
+        self.assertEqual(res["verdict"], "MLE", res)
 
 
 if __name__ == "__main__":

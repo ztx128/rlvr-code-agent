@@ -84,6 +84,31 @@ print(res["verdict"], res["passed"], res["total"], res["time_ms"], res["mem_mb"]
 
 `items` 是 `judge()` 的 kwargs 列表，`common` 是公共默认值，单条可覆盖。顺序保证与输入一致；单条异常会被捕获成 `{"verdict": "RE", "error": ...}`，不会中断整批。每条额外带 `latency_ms`（含排队时间）。
 
+### `judge_many(code, lang, tests, ...)` — 一次沙箱跑完全部测试
+
+```python
+from sandbox import judge_many
+res = judge_many(code, "python", tests, time_limit_s=2.0, mem_limit_mb=256)
+```
+
+返回结构与 `judge()` 完全一致（`verdict/passed/total/time_ms/mem_mb/first_fail/per_test`
+外加 `"batched": True`），额外字段 `per_test[i]["verdict"]` 也一致。
+
+**为什么需要它**：WSL2 限制一个会话能创建的 user namespace 总数
+（本机 `user.max_user_namespaces = 62892`，且回收极慢）。`judge()` 每个测试点起一次沙箱，
+一道 20 测试点的题就是 20 次；`judge_many` 只起 **1 次**，在沙箱内用
+`sandbox/harness.py` 顺序跑完所有测试点并回传原始 stdout，比较仍在宿主侧完成
+（**期望输出不会进入沙箱**，被测代码读不到答案）。
+
+| | `judge` | `judge_many` |
+|---|---|---|
+| 沙箱次数 | 每测试点 1 次 | 整个提交 1 次 |
+| 每测试点超时/内存 | 精确 | 精确（沙箱内 `wait` + `/proc` 采样） |
+| 崩溃隔离 | 单测试点 | 整个提交（报 RE，不会误判成 WA） |
+| 适用 | 1~3 个测试点、需要最严格语义 | 批量构建、eval、GRPO 奖励 |
+
+已知代价：如果一个测试点把沙箱内的 harness 打挂，整次提交作废（判为 RE）。
+
 ---
 
 ## 3. 判决规则（顺序敏感）
@@ -181,6 +206,7 @@ bwrap --ro-bind / / --proc /proc --dev /dev
 8. **不防"过样例"。** 测试输入本身就是程序的 stdin，程序完全可以在检测到样例输入时硬编码输出。这是"可验证奖励"的固有漏洞，只能靠 P2/P4 的隐藏测试分离来缓解，沙箱层无法解决。
 9. **吞吐受宿主负载影响。** WSL2 的 CPU 与 Windows 共享，同一脚本不同时间的数字会有 ±20% 波动，只能相对比较。
 10. **默认在首个失败处停止**，剩余测试标记 `SKIP`。后续做部分分奖励（GRPO）时需要显式传 `stop_on_first_fail=False` 才能拿到每个测试点的结果。
+11. **并发创建 namespace 会让 WSL2 降级**：`bwrap: Creating new namespace failed: No space left on device`。实测串行 300 次 0 失败、8 路并发 400/400 失败、降级后需约 25 分钟恢复。`runner` 因此用 `CPAGENT_MAX_CONCURRENT_RUNS`（默认 4）做进程级限流；批量任务请从这个值起步。
 
 ---
 
@@ -195,6 +221,7 @@ bwrap --ro-bind / / --proc /proc --dev /dev
 | `CPAGENT_POLL_INTERVAL_S` | 0.005 | RSS/CPU 采样间隔 |
 | `CPAGENT_OUTPUT_LIMIT_BYTES` | 8388608 | 输出上限 |
 | `CPAGENT_NPROC` | 64 | 沙箱内进程数上限 |
+| `CPAGENT_MAX_CONCURRENT_RUNS` | 4 | 进程级并发沙箱数上限。**WSL2 在并发创建 namespace 时会降级**，8 路并发实测 400/400 全部失败且需约 25 分钟恢复；不要调高 |
 | `CPAGENT_COMPILE_TIMEOUT_S` / `CPAGENT_COMPILE_MEM_MB` | 30 / 2048 | 编译限制 |
 | `CPAGENT_ISOLATE` | 1 | 0 = 不隔离（仅调试） |
 | `CPAGENT_ALLOW_FALLBACK` | 1 | 0 = bwrap 不可用时直接报错 |
@@ -215,6 +242,9 @@ bwrap --ro-bind / / --proc /proc --dev /dev
 | `sandbox/compare.py` | token 级比对、浮点容差、首个差异定位 |
 | `sandbox/types.py` | `TestCase`、`VERDICTS` |
 | `sandbox/config.py` | 环境变量与默认值 |
-| `tests/test_sandbox.py` | 38 个单元测试 |
+| `sandbox/harness.py` | 沙箱内跑全部测试点的脚本（`judge_many` 用） |
+| `sandbox/batched.py` | `judge_many` 实现 |
+| `sandbox/ns_guard.py` | namespace 预算与降级保护 |
+| `tests/test_sandbox.py` | 46 个单元测试（38 个单测 + 8 个 batched） |
 | `scripts/sandbox_selftest.py` | 9 个安全场景自检 |
 | `scripts/sandbox_bench.py` | 吞吐压测 |

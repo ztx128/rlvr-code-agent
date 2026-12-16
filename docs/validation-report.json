@@ -1,0 +1,142 @@
+{
+  "out_dir": "/home/ztx/cp-agent/data/processed",
+  "composition": {
+    "train": {
+      "problems": 2520,
+      "reward_tests_source": {
+        "synthetic": 32175,
+        "official": 18225
+      },
+      "holdout_tests_source": {
+        "official": 8900,
+        "synthetic": 16204
+      },
+      "reward_per_problem": {
+        "min": 20,
+        "p50": 20,
+        "max": 20,
+        "mean": 20.0
+      },
+      "holdout_per_problem": {
+        "min": 1,
+        "p50": 10,
+        "max": 10,
+        "mean": 9.96
+      },
+      "sample_per_problem": {
+        "min": 1,
+        "p50": 2,
+        "max": 3,
+        "mean": 2.16
+      },
+      "uses_reward_split": true
+    },
+    "valid": {
+      "problems": 85,
+      "reward_tests_source": {},
+      "holdout_tests_source": {
+        "synthetic": 643,
+        "official": 202
+      },
+      "reward_per_problem": {
+        "min": 0,
+        "p50": 0,
+        "max": 0,
+        "mean": 0.0
+      },
+      "holdout_per_problem": {
+        "min": 5,
+        "p50": 10,
+        "max": 10,
+        "mean": 9.94
+      },
+      "sample_per_problem": {
+        "min": 1,
+        "p50": 1,
+        "max": 3,
+        "mean": 1.36
+      },
+      "uses_reward_split": false
+    },
+    "test": {
+      "problems": 130,
+      "reward_tests_source": {},
+      "holdout_tests_source": {
+        "synthetic": 990,
+        "official": 308
+      },
+      "reward_per_problem": {
+        "min": 0,
+        "p50": 0,
+        "max": 0,
+        "mean": 0.0
+      },
+      "holdout_per_problem": {
+        "min": 8,
+        "p50": 10,
+        "max": 10,
+        "mean": 9.98
+      },
+      "sample_per_problem": {
+        "min": 1,
+        "p50": 1,
+        "max": 3,
+        "mean": 1.55
+      },
+      "uses_reward_split": false
+    }
+  },
+  "cross_split": {
+    "threshold": 0.8,
+    "held_out_docs": 215,
+    "max_similarity_top5": [
+      [
+        "codeforces_1316_B_03d1276b",
+        0.113
+      ],
+      [
+        "codeforces_1284_C_e6130b80",
+        0.108
+      ],
+      [
+        "codeforces_1391_A_7cb9c99f",
+        0.101
+      ],
+      [
+        "codeforces_1543_B_70c14254",
+        0.096
+      ],
+      [
+        "codeforces_1405_B_7fea0722",
+        0.094
+      ]
+    ]
+  },
+  "structural_problems": [],
+  "cleaning": {
+    "train": {
+      "input": 2520,
+      "output": 2520,
+      "problems_with_removed_tests": 0,
+      "removed_tests": 0,
+      "dropped_after_removal": 0,
+      "path": "/home/ztx/cp-agent/data/processed/train.clean.jsonl"
+    },
+    "valid": {
+      "input": 85,
+      "output": 85,
+      "problems_with_removed_tests": 0,
+      "removed_tests": 0,
+      "dropped_after_removal": 0,
+      "path": "/home/ztx/cp-agent/data/processed/valid.clean.jsonl"
+    },
+    "test": {
+      "input": 130,
+      "output": 130,
+      "problems_with_removed_tests": 0,
+      "removed_tests": 0,
+      "dropped_after_removal": 0,
+      "path": "/home/ztx/cp-agent/data/processed/test.clean.jsonl"
+    }
+  }
+}

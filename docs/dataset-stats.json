@@ -1,0 +1,642 @@
+{
+  "splits": {
+    "train": {
+      "split": "train",
+      "path": "/home/ztx/cp-agent/data/processed/train.clean.jsonl",
+      "problems": 2520,
+      "rating_buckets": {
+        "800-1600": 2117,
+        "other_rated": 243,
+        "unrated": 160
+      },
+      "sources": {
+        "CODEFORCES": 2360,
+        "ATCODER": 72,
+        "AIZU": 88
+      },
+      "ref_language_combos": {
+        "PYTHON3+PYTHON3": 2332,
+        "CPP+CPP": 147,
+        "PYTHON3+CPP": 41
+      },
+      "test_source_mix": {
+        "synthetic": 48379,
+        "official": 27125
+      },
+      "filter_notes": {
+        "eval_tests_truncated": 2501,
+        "refs=PYTHON3+PYTHON3": 2332,
+        "verified_on": 2520,
+        "ref_time_ratio": 2520,
+        "public_truncated": 210,
+        "eval_dup_of_sample": 55,
+        "eval_dup_internal": 37,
+        "private_over_size_cap": 39,
+        "generated_over_size_cap": 38,
+        "refs=CPP+CPP": 147,
+        "refs=PYTHON3+CPP": 41
+      },
+      "rating": {
+        "n": 2360,
+        "min": 800,
+        "p25": 1000,
+        "p50": 1300,
+        "p75": 1500,
+        "p90": 1700,
+        "max": 3500,
+        "mean": 1326.1
+      },
+      "total_tests_per_problem": {
+        "n": 2520,
+        "min": 22,
+        "p25": 32,
+        "p50": 32,
+        "p75": 33,
+        "p90": 33,
+        "max": 33,
+        "mean": 32.12
+      },
+      "reward_tests_per_problem": {
+        "n": 2520,
+        "min": 20,
+        "p25": 20,
+        "p50": 20,
+        "p75": 20,
+        "p90": 20,
+        "max": 20,
+        "mean": 20.0
+      },
+      "holdout_tests_per_problem": {
+        "n": 2520,
+        "min": 1,
+        "p25": 10,
+        "p50": 10,
+        "p75": 10,
+        "p90": 10,
+        "max": 10,
+        "mean": 9.96
+      },
+      "statement_chars": {
+        "n": 2520,
+        "min": 154,
+        "p25": 1241,
+        "p50": 1625,
+        "p75": 2100,
+        "p90": 2578,
+        "max": 8623,
+        "mean": 1720.24
+      },
+      "top_tags": [
+        [
+          "implementation",
+          1128
+        ],
+        [
+          "math",
+          698
+        ],
+        [
+          "greedy",
+          677
+        ],
+        [
+          "brute force",
+          439
+        ],
+        [
+          "sortings",
+          285
+        ],
+        [
+          "dp",
+          262
+        ],
+        [
+          "constructive algorithms",
+          225
+        ],
+        [
+          "strings",
+          209
+        ],
+        [
+          "data structures",
+          196
+        ],
+        [
+          "binary search",
+          172
+        ],
+        [
+          "",
+          160
+        ],
+        [
+          "number theory",
+          147
+        ],
+        [
+          "dfs and similar",
+          124
+        ],
+        [
+          "graphs",
+          119
+        ],
+        [
+          "two pointers",
+          99
+        ],
+        [
+          "combinatorics",
+          88
+        ],
+        [
+          "trees",
+          56
+        ],
+        [
+          "dsu",
+          56
+        ],
+        [
+          "bitmasks",
+          52
+        ],
+        [
+          "geometry",
+          45
+        ],
+        [
+          "games",
+          43
+        ],
+        [
+          "*special",
+          42
+        ],
+        [
+          "shortest paths",
+          28
+        ],
+        [
+          "hashing",
+          13
+        ],
+        [
+          "divide and conquer",
+          12
+        ],
+        [
+          "expression parsing",
+          11
+        ],
+        [
+          "matrices",
+          9
+        ],
+        [
+          "graph matchings",
+          7
+        ],
+        [
+          "probabilities",
+          7
+        ],
+        [
+          "string suffix structures",
+          7
+        ]
+      ],
+      "distinct_tags": 37,
+      "build": {
+        "scanned": null,
+        "kept": null,
+        "drop_reasons": null,
+        "wall_seconds": null,
+        "rows_per_second": null
+      }
+    },
+    "valid": {
+      "split": "valid",
+      "path": "/home/ztx/cp-agent/data/processed/valid.clean.jsonl",
+      "problems": 85,
+      "rating_buckets": {
+        "other_rated": 48,
+        "800-1600": 37
+      },
+      "sources": {
+        "CODEFORCES": 85
+      },
+      "ref_language_combos": {
+        "CPP+CPP": 19,
+        "PYTHON3+PYTHON3": 64,
+        "PYTHON3+CPP": 2
+      },
+      "test_source_mix": {
+        "synthetic": 643,
+        "official": 202
+      },
+      "filter_notes": {
+        "eval_tests_truncated": 84,
+        "refs=CPP+CPP": 19,
+        "verified_on": 85,
+        "ref_time_ratio": 85,
+        "refs=PYTHON3+PYTHON3": 64,
+        "public_truncated": 4,
+        "refs=PYTHON3+CPP": 2,
+        "generated_over_size_cap": 1
+      },
+      "rating": {
+        "n": 85,
+        "min": 800,
+        "p25": 1100,
+        "p50": 1800,
+        "p75": 2500,
+        "p90": 3100,
+        "max": 3400,
+        "mean": 1841.18
+      },
+      "total_tests_per_problem": {
+        "n": 85,
+        "min": 6,
+        "p25": 11,
+        "p50": 11,
+        "p75": 11,
+        "p90": 13,
+        "max": 13,
+        "mean": 11.31
+      },
+      "reward_tests_per_problem": {
+        "n": 85,
+        "min": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p90": 0,
+        "max": 0,
+        "mean": 0.0
+      },
+      "holdout_tests_per_problem": {
+        "n": 85,
+        "min": 5,
+        "p25": 10,
+        "p50": 10,
+        "p75": 10,
+        "p90": 10,
+        "max": 10,
+        "mean": 9.94
+      },
+      "statement_chars": {
+        "n": 85,
+        "min": 581,
+        "p25": 1542,
+        "p50": 2012,
+        "p75": 2351,
+        "p90": 2904,
+        "max": 4519,
+        "mean": 2007.94
+      },
+      "top_tags": [
+        [
+          "math",
+          36
+        ],
+        [
+          "greedy",
+          36
+        ],
+        [
+          "dp",
+          28
+        ],
+        [
+          "data structures",
+          19
+        ],
+        [
+          "brute force",
+          18
+        ],
+        [
+          "bitmasks",
+          16
+        ],
+        [
+          "constructive algorithms",
+          16
+        ],
+        [
+          "graphs",
+          15
+        ],
+        [
+          "implementation",
+          15
+        ],
+        [
+          "sortings",
+          15
+        ],
+        [
+          "combinatorics",
+          13
+        ],
+        [
+          "binary search",
+          12
+        ],
+        [
+          "dfs and similar",
+          10
+        ],
+        [
+          "number theory",
+          7
+        ],
+        [
+          "strings",
+          7
+        ],
+        [
+          "trees",
+          6
+        ],
+        [
+          "two pointers",
+          5
+        ],
+        [
+          "dsu",
+          5
+        ],
+        [
+          "geometry",
+          4
+        ],
+        [
+          "divide and conquer",
+          4
+        ],
+        [
+          "fft",
+          3
+        ],
+        [
+          "flows",
+          2
+        ],
+        [
+          "graph matchings",
+          2
+        ],
+        [
+          "probabilities",
+          2
+        ],
+        [
+          "shortest paths",
+          2
+        ],
+        [
+          "hashing",
+          1
+        ],
+        [
+          "matrices",
+          1
+        ],
+        [
+          "meet-in-the-middle",
+          1
+        ],
+        [
+          "string suffix structures",
+          1
+        ],
+        [
+          "interactive",
+          1
+        ]
+      ],
+      "distinct_tags": 31,
+      "build": {
+        "scanned": null,
+        "kept": null,
+        "drop_reasons": null,
+        "wall_seconds": null,
+        "rows_per_second": null
+      }
+    },
+    "test": {
+      "split": "test",
+      "path": "/home/ztx/cp-agent/data/processed/test.clean.jsonl",
+      "problems": 130,
+      "rating_buckets": {
+        "800-1600": 50,
+        "other_rated": 80
+      },
+      "sources": {
+        "CODEFORCES": 130
+      },
+      "ref_language_combos": {
+        "PYTHON3+PYTHON3": 93,
+        "CPP+CPP": 33,
+        "PYTHON3+CPP": 4
+      },
+      "test_source_mix": {
+        "synthetic": 990,
+        "official": 308
+      },
+      "filter_notes": {
+        "eval_tests_truncated": 129,
+        "refs=PYTHON3+PYTHON3": 93,
+        "verified_on": 130,
+        "ref_time_ratio": 130,
+        "refs=CPP+CPP": 33,
+        "public_truncated": 14,
+        "refs=PYTHON3+CPP": 4,
+        "private_over_size_cap": 3,
+        "eval_dup_internal": 1,
+        "generated_over_size_cap": 2,
+        "eval_dup_of_sample": 8
+      },
+      "rating": {
+        "n": 130,
+        "min": 800,
+        "p25": 1200,
+        "p50": 1900,
+        "p75": 2400,
+        "p90": 2900,
+        "max": 3500,
+        "mean": 1883.08
+      },
+      "total_tests_per_problem": {
+        "n": 130,
+        "min": 9,
+        "p25": 11,
+        "p50": 11,
+        "p75": 12,
+        "p90": 13,
+        "max": 13,
+        "mean": 11.54
+      },
+      "reward_tests_per_problem": {
+        "n": 130,
+        "min": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p90": 0,
+        "max": 0,
+        "mean": 0.0
+      },
+      "holdout_tests_per_problem": {
+        "n": 130,
+        "min": 8,
+        "p25": 10,
+        "p50": 10,
+        "p75": 10,
+        "p90": 10,
+        "max": 10,
+        "mean": 9.98
+      },
+      "statement_chars": {
+        "n": 130,
+        "min": 691,
+        "p25": 1511,
+        "p50": 1860,
+        "p75": 2351,
+        "p90": 2814,
+        "max": 4888,
+        "mean": 1990.99
+      },
+      "top_tags": [
+        [
+          "math",
+          57
+        ],
+        [
+          "greedy",
+          47
+        ],
+        [
+          "dp",
+          36
+        ],
+        [
+          "implementation",
+          33
+        ],
+        [
+          "data structures",
+          32
+        ],
+        [
+          "brute force",
+          26
+        ],
+        [
+          "sortings",
+          21
+        ],
+        [
+          "constructive algorithms",
+          19
+        ],
+        [
+          "combinatorics",
+          18
+        ],
+        [
+          "dfs and similar",
+          14
+        ],
+        [
+          "graphs",
+          13
+        ],
+        [
+          "binary search",
+          12
+        ],
+        [
+          "trees",
+          11
+        ],
+        [
+          "two pointers",
+          11
+        ],
+        [
+          "number theory",
+          10
+        ],
+        [
+          "bitmasks",
+          10
+        ],
+        [
+          "strings",
+          9
+        ],
+        [
+          "dsu",
+          7
+        ],
+        [
+          "divide and conquer",
+          7
+        ],
+        [
+          "geometry",
+          4
+        ],
+        [
+          "fft",
+          3
+        ],
+        [
+          "shortest paths",
+          3
+        ],
+        [
+          "probabilities",
+          3
+        ],
+        [
+          "hashing",
+          2
+        ],
+        [
+          "games",
+          2
+        ],
+        [
+          "string suffix structures",
+          1
+        ],
+        [
+          "ternary search",
+          1
+        ],
+        [
+          "matrices",
+          1
+        ],
+        [
+          "meet-in-the-middle",
+          1
+        ]
+      ],
+      "distinct_tags": 29,
+      "build": {
+        "scanned": null,
+        "kept": null,
+        "drop_reasons": null,
+        "wall_seconds": null,
+        "rows_per_second": null
+      }
+    }
+  }
+}

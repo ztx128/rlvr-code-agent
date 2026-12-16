@@ -30,6 +30,7 @@ logs/
 data/raw/
 data/interim/
 data/processed/
+data/backup/
 data/tests/
 
 # ---- sandbox runtime ----
