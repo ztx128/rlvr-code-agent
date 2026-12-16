@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-16T18:31:24+0800",
+  "host": {
+    "python": "3.10.12",
+    "cpus": 8,
+    "loadavg_before_parallel": [
+      1.53,
+      0.67,
+      0.26
+    ],
+    "loadavg_after": [
+      1.72,
+      0.72,
+      0.28
+    ]
+  },
+  "cold_cpp_compile_ms": 1.0,
+  "serial": {
+    "label": "serial",
+    "workers": 1,
+    "judgments": 100,
+    "testcases": 300,
+    "wall_s": 5.826,
+    "judgments_per_s": 17.16,
+    "testcases_per_s": 51.49,
+    "latency_ms_mean": 58.26,
+    "latency_ms_p50": 55.84,
+    "latency_ms_p95": 102.95,
+    "latency_ms_max": 115.46,
+    "verdicts": {
+      "AC": 100
+    },
+    "cache_hits": 100,
+    "compiles": 0,
+    "compile_ms_mean_when_compiling": 0.0,
+    "per_test_exec_ms_mean": 18.6,
+    "per_test_mem_mb_mean": 4.56,
+    "per_test_mem_mb_max": 8.79
+  },
+  "parallel": {
+    "label": "parallel",
+    "workers": 4,
+    "judgments": 100,
+    "testcases": 300,
+    "wall_s": 3.028,
+    "judgments_per_s": 33.03,
+    "testcases_per_s": 99.08,
+    "latency_ms_mean": 119.57,
+    "latency_ms_p50": 102.61,
+    "latency_ms_p95": 215.43,
+    "latency_ms_max": 495.64,
+    "verdicts": {
+      "AC": 100
+    },
+    "cache_hits": 99,
+    "compiles": 1,
+    "compile_ms_mean_when_compiling": 2.7,
+    "per_test_exec_ms_mean": 39.03,
+    "per_test_mem_mb_mean": 4.33,
+    "per_test_mem_mb_max": 8.71
+  }
+}

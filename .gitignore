@@ -1,0 +1,39 @@
+# ---- secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- virtualenvs ----
+.venv/
+venv/
+
+# ---- model weights / training artifacts ----
+outputs/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+wandb/
+runs/
+logs/
+
+# ---- data artifacts (scripts are tracked, downloaded data is not) ----
+data/raw/
+data/interim/
+data/processed/
+data/tests/
+
+# ---- sandbox runtime ----
+sandbox/_work/
+sandbox/_cache/
+*.out
+*.exe
