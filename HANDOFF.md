@@ -60,6 +60,21 @@ $V data/stats.py --suffix .clean
 $V data/select_bucket.py --suffix .clean --write-jsonl
 ```
 
+### P7 服务
+
+```bash
+bash scripts/start_vllm.sh --daemon     # vLLM :8001（独立 venv ~/venvs/vllm）
+bash scripts/start_all.sh               # vLLM + FastAPI :8000 + UI
+python scripts/check_vllm.py            # vLLM 验收
+python scripts/check_solve.py           # SSE 全链路验收
+python eval/p7_bench.py --n 10 --concurrency 1
+bash scripts/start_all.sh --stop
+```
+
+坑：vLLM venv 里 transformers 必须固定在 4.51.3（5.x 与 vLLM 0.8.5 不兼容）；
+本机 `http_proxy` 会干扰 127.0.0.1，客户端统一 `trust_env=False`；
+vLLM 端口在引擎 warmup 前就 listen，必须轮询 `/v1/models` 判断就绪。
+
 ## 已知坑
 
 1. `.env` 只能被脚本 source，**不得打印**；`scripts/run_agent_val.sh` 已处理。
@@ -68,7 +83,7 @@ $V data/select_bucket.py --suffix .clean --write-jsonl
 4. 长解法 >16k token 仍会被截断，表现为 CE/RE。
 5. 编辑器工具无法覆盖 `\\wsl.localhost` 上的已存在文件，需先 `rm` 再写。
 
-## 下一步（P4 评测跑完后进入 P5 SFT）
+## 下一步（P7 已完成）
 
 - 数据：`data/processed/train.clean.jsonl` 或 `buckets/grpo_800_1600.jsonl`（SFT 用前者）
 - 模型：Qwen2.5-Coder-1.5B-Instruct；LoRA（r=16/32），8 GiB 内跑通并打印峰值显存
