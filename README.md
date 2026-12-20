@@ -147,7 +147,7 @@ python eval/screen_checkpoints.py --run-dir outputs/<run> --include-final
 | 项 | 要求 | 说明 |
 |---|---|---|
 | OS | WSL2 Ubuntu 22.04 | 沙箱依赖 Linux namespace，Windows 原生跑不了 |
-| Python | 3.10 | |
+| Python | **3.10**（仅测试过 3.10；3.9+ 理论可用但未验证） | |
 | GPU | **8 GiB**（实测 RTX 4060 Laptop） | 1.5B fp16 推理 3.1 GiB；SFT 峰值 5.36 GiB |
 | 容器 | **不需要 Docker** | 沙箱用 `unshare` + seccomp + rlimit；vLLM 独立 venv |
 | 磁盘 | ~10 GiB | 模型权重 + 数据 + 输出 |
