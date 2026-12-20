@@ -1,0 +1,32 @@
+# Core runtime (CPU-only checks work without torch; see the note at the bottom)
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.0
+requests>=2.31
+PyYAML>=6.0
+numpy>=1.26
+
+# Agent workflow
+langgraph>=1.0
+
+# Model / training (needed for P5/P6/P7; install a CUDA build of torch for your GPU)
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+torch>=2.4
+transformers>=4.40
+peft>=0.10
+accelerate>=0.30
+
+# Testing
+pytest>=8.0
+
+# --- notes -------------------------------------------------------------
+# * vLLM is NOT listed here on purpose: it installs its own torch and would
+#   downgrade the training environment. Use scripts/install_vllm.sh, which puts
+#   it in a separate venv (~/venvs/vllm).
+# * On a machine without a GPU you can still run:
+#     pytest -q tests/test_sandbox.py tests/test_p4.py tests/test_p5.py \
+#              tests/test_single_turn.py tests/test_agent.py
+#   Those tests skip the torch-dependent cases automatically.
+# * China mirrors:
+#     pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+#     export HF_ENDPOINT=https://hf-mirror.com

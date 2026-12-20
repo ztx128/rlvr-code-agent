@@ -1,0 +1,31 @@
+# Normalise line endings: the repo is developed under WSL and may be cloned on Windows.
+* text=auto eol=lf
+
+*.py      text eol=lf
+*.sh      text eol=lf
+*.md      text eol=lf
+*.json    text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.toml    text eol=lf
+*.txt     text eol=lf
+*.html    text eol=lf
+*.css     text eol=lf
+*.js      text eol=lf
+
+# Binary artefacts (should be gitignored, listed here as a safety net)
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.safetensors binary
+*.bin       binary
+*.pt        binary
+*.pth       binary
+
+# Generated docs: keep diffs readable but do not claim they are hand-written
+docs/p4-stats.json linguist-generated=true
+docs/p4-tables.md  linguist-generated=true
+docs/dataset-stats.json linguist-generated=true
+docs/validation-report.json linguist-generated=true

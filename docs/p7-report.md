@@ -1,0 +1,200 @@
+# P7 报告：vLLM + FastAPI + 沙箱服务 + 单页前端
+
+> 日期：2026-12-20。硬件：WSL2 Ubuntu 22.04 / RTX 4060 Laptop **8 GiB** / 驱动 617.42。
+> 本文数字全部来自实际运行（`runs/p7_bench*.json`、`runs/vllm.log`、`runs/api.log`）。
+
+---
+
+## 1. 目标与范围
+
+P6 的结论是负结果（1.5B 学生模型不可用），因此 P7 **只部署 base 模型**，不挂任何 LoRA adapter；
+推理路径固定为 `agent/single_turn.py`（与训练 prompt 逐字节一致的单轮管线），不启用 multi_turn graph。
+
+交付物：
+
+| 组件 | 文件 | 说明 |
+|---|---|---|
+| vLLM 服务 | `scripts/start_vllm.sh` | OpenAI 兼容接口，8 GiB 显存调优 |
+| FastAPI | `serve/app.py` | `POST /solve` SSE 流式、`/health`、`/judge`、单页 UI |
+| 沙箱服务 | `serve/sandbox_service.py` | 进程内线程池 + 并发上限，不依赖 Docker |
+| 前端 | `serve/static/index.html` | 粘贴题面 → 实时看每轮 思路/代码/判题 |
+| 一键启动 | `scripts/start_all.sh` | vLLM + API，健康检查后打印 URL |
+| 压测 | `eval/p7_bench.py` | QPS / P50 / P95 / TTFT |
+| 自检 | `scripts/check_vllm.py`、`scripts/check_solve.py` | 部署验收 |
+
+---
+
+## 2. vLLM 部署
+
+### 2.1 版本与兼容性（踩坑记录）
+
+| 项 | 值 |
+|---|---|
+| vLLM | **0.8.5**（pip 直连 PyPI 解析极慢 → 改用清华镜像 + 固定版本） |
+| torch | 2.6.0+cu124（vLLM wheel 自带） |
+| transformers | **4.51.3**（默认装的 5.20.2 与 vLLM 0.8.5 不兼容：`Qwen2Tokenizer has no attribute all_special_tokens_extended`） |
+| 环境隔离 | 独立 venv `~/venvs/vllm`，不污染训练环境（torch 2.14/cu130） |
+
+### 2.2 启动参数与理由
+
+```bash
+python -m vllm.entrypoints.openai.api_server \
+  --model Qwen/Qwen2.5-Coder-1.5B-Instruct \
+  --served-model-name Qwen/Qwen2.5-Coder-1.5B-Instruct \
+  --host 127.0.0.1 --port 8001 \
+  --gpu-memory-utilization 0.62 \    # 8 GiB 卡：权重 2.89 + KV 1.78 + 余量
+  --max-model-len 4096 \             # 单轮 prompt p90 ≈1.4k + 回答 ~0.5k + 重试反馈
+  --max-num-seqs 8 \                 # 批大小上限，保证 API 层响应
+  --dtype float16 \
+  --disable-log-requests
+```
+
+**启动实测**（`runs/vllm.log`）：
+
+| 指标 | 值 |
+|---|---|
+| 模型加载 | **2.74 s**（权重 2.89 GiB，命中本地 HF 缓存） |
+| 引擎初始化（profile + KV cache + warmup） | **19.38 s** |
+| CUDA graph 捕获 | 4 s（0.05 GiB） |
+| 总启动耗时（到 `/v1/models` 可用） | **约 25 s** |
+| GPU 显存占用（`nvidia-smi`） | **5212 MiB / 8188 MiB** |
+| KV cache | 1.78 GiB（4167 blocks，4096 上下文下最大并发 **16.28x**） |
+
+> 注意：vLLM 的 HTTP 端口在引擎 warmup 完成前就已经 listen，但连接会被拒绝 ——
+> `start_vllm.sh` 因此用 `/v1/models` 轮询而不是只看端口。
+
+### 2.3 连通性自检
+
+```
+$ python scripts/check_vllm.py
+OK   /models -> ['Qwen/Qwen2.5-Coder-1.5B-Instruct']
+OK   completion 2455ms usage={'prompt_tokens': 43, 'completion_tokens': 2} text='2'
+OK   stream ttft=40ms total=56ms usage={'prompt_tokens': 43, 'completion_tokens': 2} text='2'
+```
+
+（首个 completion 2455 ms 含冷启动；流式 TTFT 40 ms 为短回答的真实值。）
+
+---
+
+## 3. 服务接口
+
+### 3.1 `POST /solve`（SSE）
+
+请求：
+
+```json
+{
+  "statement": "输入两个整数 a 和 b（同一行或分行均可），输出它们的和。",
+  "samples": [{"input": "1 2\n", "output": "3\n"}],
+  "lang": "python",
+  "max_iter": 3
+}
+```
+
+响应为 `text/event-stream`，事件序列：
+
+| 事件 | 字段 | 含义 |
+|---|---|---|
+| `round_start` | `round`, `max_iter` | 新的一轮开始 |
+| `token` | `round`, `text` | 模型流式输出（用于前端打字机效果 + TTFT） |
+| `code` | `round`, `code`, `finish_reason`, `latency_ms`, `completion_tokens` | 本轮抽取到的代码 |
+| `judge` | `round`, `verdict`, `passed`, `total` | 沙箱判题结果 |
+| `done` | `verdict`, `rounds`, `code`, `wall_ms` | 最终结果 |
+| `error` | `message` | 服务端异常 |
+
+实现要点：推理跑在后台线程（`single_turn.run_single_turn` 是同步函数），事件经
+`asyncio.Queue` + `call_soon_threadsafe` 送回事件循环，**不复制任何推理逻辑**——
+`run_single_turn` 新增的 `on_event` 回调是唯一入口。
+
+### 3.2 其它端点
+
+- `GET /health`：vLLM 连通性 + 沙箱统计（判题数、AC 数、并发、平均耗时）；
+- `POST /judge`：单独调用沙箱（便于外部工具复用）；
+- `GET /api/config`：模型/管线/并发配置；
+- `GET /`：单页前端。
+
+---
+
+## 4. 沙箱服务（无 Docker）
+
+`serve/sandbox_service.py` 把 `sandbox/batched.py` 包成有界并发服务：
+
+| 机制 | 值/说明 |
+|---|---|
+| 执行模型 | `ThreadPoolExecutor(max_workers=4)` |
+| 并发上限 | 4 个在飞；额外最多排队 16，超出直接 **429**（不无限排队） |
+| 超时/内存 | 每测试点 2 s / 256 MB（可经请求覆盖） |
+| 统计 | `judged` / `ac` / `rejected` / `avg_ms` / `max_inflight` |
+| 隔离 | 每个测试跑在独立子进程 + namespace/seccomp/rlimit（见 `sandbox/README.md`） |
+
+压测期间 `/health` 的沙箱统计：判题 **32 次**，平均 **73.5 ms/题**，`max_inflight=1`（串行压测下）。
+
+---
+
+## 5. 压测结果（实测）
+
+命令：`python eval/p7_bench.py --n N --concurrency C`
+（题目从 dev 集固定种子抽取，走完整 `/solve` 流程：最多 3 轮生成 + 判题）
+
+| 模式 | N | 并发 | 墙钟 | **QPS** | AC | P50 延迟 | P95 延迟 | **TTFT P50** | TTFT P95 |
+|---|---|---:|---:|---:|---|---:|---:|---:|---:|
+| 串行 | 10 | 1 | 212.89 s | **0.047** | 1/10 | **21.8 s** | 29.8 s | **105.7 ms** | 454.1 ms |
+| 并发 | 8 | 2 | 89.85 s | **0.089** | 1/8 | **24.3 s** | 30.0 s | **131.7 ms** | 545.1 ms |
+
+解读：
+
+1. **QPS 随并发近似线性提升（1.9×）**，说明瓶颈在单序列解码而非服务层；
+2. **端到端延迟 ~22–24 s**，因为每题最多 3 轮、每轮平均 ~500–700 token（单轮 TTFT 只有 ~100 ms，
+   时间几乎全花在逐 token 解码上）；
+3. AC 1/10 与 1/8，和 P6 测得的 base 在 800–1600 上 ~5% 的单次成功率一致；
+4. TTFT 与题目难度无关（首个 token 在 ~100 ms 内返回），适合做流式 UI。
+
+> 8 GiB 笔记本卡的绝对吞吐很低（~0.05–0.09 QPS），这是硬件限制不是实现问题：
+> vLLM 报告 4096 上下文下理论并发 16.28x，但总解码带宽被单卡限制。
+
+---
+
+## 6. 前端
+
+`serve/static/index.html`（零依赖单文件）：
+
+- 左栏：题面 textarea + 样例 JSON + 轮数选择；
+- 右栏：每轮一个卡片，实时 token 流、抽取到的代码、判题徽章（AC/WA/RE/TLE/CE）；
+- 顶栏：vLLM 健康状态（15 s 轮询）；
+- 状态行：总耗时 / 轮数 / 最终判定 / TTFT。
+
+SSE 解析用 `fetch` + `ReadableStream` 手写（不引入第三方库）。
+
+---
+
+## 7. 已知问题
+
+1. **首次请求慢**：vLLM 冷启动后的第一个 completion 约 2.5 s（warmup 已覆盖大部分，但仍有一次额外开销）；
+2. **端口预热窗口**：vLLM listen 早于引擎 ready，客户端需轮询 `/v1/models`（脚本已处理）；
+3. **代理干扰**：环境里 `http_proxy` 指向本地代理，访问 `127.0.0.1` 时需 `trust_env=False`
+   （`agent/vllm_client.py`、`eval/p7_bench.py`、自检脚本都已处理）；
+4. **测试题质量**：base 模型对"同一行输入"这类细节不敏感（A+B 样例曾因 `input()` 两次而 RE），
+   属于模型能力问题，不是管线问题；
+5. **GPU 只有 8 GiB**：`gpu_memory_utilization=0.62` 是经验值，换卡需重调。
+
+---
+
+## 8. 复现
+
+```bash
+# 1) vLLM（独立 venv）
+bash scripts/install_vllm.sh                  # 若已装可跳过
+bash scripts/start_vllm.sh --daemon           # 端口 8001
+python scripts/check_vllm.py                  # 验收
+
+# 2) API + UI
+bash scripts/start_all.sh                     # http://127.0.0.1:8000/
+python scripts/check_solve.py                 # SSE 全链路验收
+
+# 3) 压测
+python eval/p7_bench.py --n 10 --concurrency 1 --tag c1
+python eval/p7_bench.py --n 8  --concurrency 2 --tag c2
+
+# 4) 关闭
+bash scripts/start_all.sh --stop
+```

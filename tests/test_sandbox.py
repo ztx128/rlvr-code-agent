@@ -113,14 +113,29 @@ int main() {
 }
 """
 
-CPP_READ_HOME = """#include <iostream>
-#include <fstream>
-int main() {
-    std::ifstream f("/home/ztx/.bashrc");
-    std::cout << (f.good() ? "HOME_READABLE" : "HOME_BLOCKED") << "\\n";
-    return 0;
-}
-"""
+def cpp_read_home_source() -> str:
+    """C++ probe that reports whether a real file inside $HOME is readable.
+
+    The path is resolved at runtime (no hardcoded user name): the sandbox is
+    expected to mask /home, so reading any file there must fail.
+    """
+    home = os.path.expanduser("~")
+    for name in (".bashrc", ".profile", ".bash_profile", ".gitconfig"):
+        candidate = os.path.join(home, name)
+        if os.path.exists(candidate):
+            return (
+                '#include <iostream>\n'
+                '#include <fstream>\n'
+                'int main() {\n'
+                f'    std::ifstream f("{candidate}");\n'
+                '    std::cout << (f.good() ? "HOME_READABLE" : "HOME_BLOCKED") << "\\n";\n'
+                '    return 0;\n'
+                '}\n'
+            )
+    return ""
+
+
+CPP_READ_HOME = cpp_read_home_source()
 
 # ---------------------------------------------------------------------------
 # Python sources
@@ -252,6 +267,8 @@ int main(){ std::cout << "3   \\n\\n\\n"; return 0; }
         self.assertEqual(res["verdict"], "AC", res)
 
     def test_cpp_cannot_read_home(self):
+        if not CPP_READ_HOME:
+            self.skipTest("no readable file under $HOME to probe with")
         res = judge(CPP_READ_HOME, "cpp", [T("", "HOME_BLOCKED\n")], 2.0, 256)
         self.assertEqual(res["verdict"], "AC", res)
 

@@ -25,7 +25,7 @@ python3 scripts/sandbox_bench.py --workers 4 --json docs/sandbox_bench_w4.json
 最小调用：
 
 ```python
-import sys; sys.path.insert(0, "/home/ztx/cp-agent")
+import sys; sys.path.insert(0, "~/cp-agent")
 from sandbox import judge
 
 tests = [

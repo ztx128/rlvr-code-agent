@@ -69,6 +69,7 @@ class ChatResponse:
     latency_ms: float = 0.0
     attempts: int = 1
     truncated: bool = False
+    ttft_ms: Optional[float] = None
 
 
 class ChatModel(Protocol):

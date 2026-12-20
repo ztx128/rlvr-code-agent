@@ -1,0 +1,115 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "n": 8,
+  "ok": 8,
+  "errors": 0,
+  "concurrency": 2,
+  "max_iter": 3,
+  "split": "dev",
+  "seed": 3,
+  "wall_s": 89.85,
+  "qps": 0.089,
+  "latency_ms": {
+    "p50": 24300.2,
+    "p95": 29950.3,
+    "mean": 21204.7
+  },
+  "ttft_ms": {
+    "p50": 131.7,
+    "p95": 545.1,
+    "mean": 212.1
+  },
+  "ac": 1,
+  "ac_rate": 12.5,
+  "avg_rounds": 2.75,
+  "rows": [
+    {
+      "id": "codeforces_1184_D1_b2014f59",
+      "rating": 1600,
+      "ttft_ms": 460.4,
+      "wall_ms": 24956.8,
+      "rounds": 3,
+      "verdict": "RE",
+      "passed": 0,
+      "total": 1,
+      "events": 1400
+    },
+    {
+      "id": "codeforces_818_A_6e25052b",
+      "rating": 800,
+      "ttft_ms": 545.1,
+      "wall_ms": 19308.2,
+      "rounds": 3,
+      "verdict": "WA",
+      "passed": 0,
+      "total": 3,
+      "events": 1067
+    },
+    {
+      "id": "codeforces_1443_C_51536b97",
+      "rating": 1400,
+      "ttft_ms": 131.7,
+      "wall_ms": 24300.2,
+      "rounds": 3,
+      "verdict": "WA",
+      "passed": 0,
+      "total": 1,
+      "events": 1386
+    },
+    {
+      "id": "codeforces_1207_B_20193893",
+      "rating": 1200,
+      "ttft_ms": 139.9,
+      "wall_ms": 29950.3,
+      "rounds": 3,
+      "verdict": "WA",
+      "passed": 0,
+      "total": 3,
+      "events": 1711
+    },
+    {
+      "id": "codeforces_698_A_4ef0d67a",
+      "rating": 1400,
+      "ttft_ms": 122.0,
+      "wall_ms": 22756.7,
+      "rounds": 3,
+      "verdict": "WA",
+      "passed": 0,
+      "total": 3,
+      "events": 1336
+    },
+    {
+      "id": "codeforces_1118_A_ea5c94c5",
+      "rating": 800,
+      "ttft_ms": 97.8,
+      "wall_ms": 24883.5,
+      "rounds": 3,
+      "verdict": "RE",
+      "passed": 0,
+      "total": 1,
+      "events": 1490
+    },
+    {
+      "id": "codeforces_2_A_6c503a90",
+      "rating": 1500,
+      "ttft_ms": 80.8,
+      "wall_ms": 3319.5,
+      "rounds": 1,
+      "verdict": "AC",
+      "passed": 2,
+      "total": 2,
+      "events": 201
+    },
+    {
+      "id": "codeforces_1352_E_35d96340",
+      "rating": 1500,
+      "ttft_ms": 119.0,
+      "wall_ms": 20162.2,
+      "rounds": 3,
+      "verdict": "RE",
+      "passed": 0,
+      "total": 1,
+      "events": 1295
+    }
+  ]
+}

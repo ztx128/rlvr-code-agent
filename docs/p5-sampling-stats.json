@@ -1,5 +1,5 @@
 {
-  "source": "/home/ztx/cp-agent/runs/p5/results.jsonl",
+  "source": "runs/p5/results.jsonl",
   "n_attempted": 706,
   "n_scored": 704,
   "n_kept": 689,

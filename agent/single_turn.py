@@ -26,10 +26,22 @@ from .prompting import single_turn_prompt
 
 def run_single_turn(client: Any, cfg: AgentConfig, statement: str,
                     samples: List[Dict[str, str]],
-                    judge: Optional[Any] = None) -> Dict[str, Any]:
-    """One model call per attempt; retry with judge feedback up to cfg.max_iter."""
+                    judge: Optional[Any] = None,
+                    on_event: Optional[Any] = None) -> Dict[str, Any]:
+    """One model call per attempt; retry with judge feedback up to cfg.max_iter.
+
+    `on_event`, when given, receives dicts describing progress so an HTTP layer
+    can stream them: {"type": "round_start"|"token"|"code"|"judge", ...}.
+    """
     samples = list(samples or [])
     judge_fn = judge or tools.judge
+
+    def emit(event: Dict[str, Any]) -> None:
+        if on_event is not None:
+            try:
+                on_event(event)
+            except Exception:  # noqa: BLE001 - a broken consumer must not kill inference
+                pass
 
     trace: List[Dict[str, Any]] = []
     code = ""
@@ -39,9 +51,18 @@ def run_single_turn(client: Any, cfg: AgentConfig, statement: str,
 
     while iteration < max(1, int(cfg.max_iter)):
         iteration += 1
+        emit({"type": "round_start", "round": iteration,
+              "max_iter": int(cfg.max_iter)})
         prompt = single_turn_prompt(statement, samples, feedback)
         started = time.perf_counter()
-        resp = client.chat([{"role": "user", "content": prompt}])
+        chat_kwargs: Dict[str, Any] = {}
+        if on_event is not None:
+            chat_kwargs["on_token"] = (
+                lambda delta, r=iteration: emit({"type": "token", "round": r, "text": delta}))
+        try:
+            resp = client.chat([{"role": "user", "content": prompt}], **chat_kwargs)
+        except TypeError:            # client without streaming support
+            resp = client.chat([{"role": "user", "content": prompt}])
         latency_ms = round((time.perf_counter() - started) * 1000, 1)
 
         code = extract_code(resp.text, cfg.lang)
@@ -51,6 +72,10 @@ def run_single_turn(client: Any, cfg: AgentConfig, statement: str,
             "reasoning_tokens": resp.usage.reasoning_tokens,
             "total_tokens": resp.usage.total_tokens,
         }
+        emit({"type": "code", "round": iteration, "code": code,
+              "finish_reason": resp.finish_reason, "truncated": resp.truncated,
+              "latency_ms": latency_ms,
+              "completion_tokens": resp.usage.completion_tokens})
         trace.append({
             "node": "code", "iteration": iteration, "prompt": prompt,
             "response": resp.text, "code": code, "usage": usage,
@@ -60,12 +85,16 @@ def run_single_turn(client: Any, cfg: AgentConfig, statement: str,
 
         if not code.strip():
             verdict = "CE"
+            emit({"type": "judge", "round": iteration, "verdict": "CE",
+                  "passed": 0, "total": len(samples)})
             feedback = "模型没有给出可提取的代码块"
             trace.append({"node": "run_samples", "verdict": "CE", "note": "no code extracted",
                           "passed": 0, "total": len(samples)})
         else:
             result = judge_fn(code, samples, cfg.lang, cfg.time_limit_s, cfg.mem_limit_mb)
             verdict = result["verdict"]
+            emit({"type": "judge", "round": iteration, "verdict": verdict,
+                  "passed": result["passed"], "total": result["total"]})
             trace.append({
                 "node": "run_samples", "verdict": verdict,
                 "passed": result["passed"], "total": result["total"],

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>cp-agent · 单轮解题演示</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;
+        --accent:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:16px;margin:0;font-weight:600}
+  header .spacer{flex:1}
+  .pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+  .pill.ok{color:var(--ok);border-color:#238636}
+  .pill.bad{color:var(--bad);border-color:#da3633}
+  main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:0;height:calc(100vh - 57px)}
+  .left{border-right:1px solid var(--line);padding:16px;overflow:auto}
+  .right{padding:16px 20px;overflow:auto}
+  label{display:block;font-size:12px;color:var(--dim);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+  textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+  #statement{height:190px}
+  #samples{height:150px}
+  .row{display:flex;gap:10px;align-items:center;margin-top:14px}
+  select,button{background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
+  button.primary{background:#238636;border-color:#2ea043;font-weight:600;cursor:pointer}
+  button.primary:disabled{opacity:.55;cursor:default}
+  .hint{font-size:12px;color:var(--dim);margin-top:8px}
+  .round{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden;background:var(--panel)}
+  .round h3{margin:0;padding:9px 13px;font-size:13px;background:#1c2128;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  .round .body{padding:12px 13px}
+  .stream{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9d1d9;max-height:260px;overflow:auto;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px}
+  pre.code{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0;max-height:300px;overflow:auto}
+  .badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;letter-spacing:.03em}
+  .badge.AC{background:rgba(63,185,80,.15);color:var(--ok)}
+  .badge.WA,.badge.RE,.badge.TLE,.badge.CE{background:rgba(248,81,73,.15);color:var(--bad)}
+  .meta{font-size:11.5px;color:var(--dim)}
+  .empty{color:var(--dim);text-align:center;padding:60px 0}
+  .statusbar{position:sticky;top:0;background:var(--bg);padding:0 0 10px;font-size:12px;color:var(--dim);z-index:2}
+</style>
+</head>
+<body>
+<header>
+  <h1>cp-agent · 单轮解题演示</h1>
+  <span class="pill" id="modelPill">model</span>
+  <span class="pill" id="healthPill">checking…</span>
+  <span class="spacer"></span>
+  <span class="meta">流水线：single_turn · 最多重试 <b>3</b> 轮</span>
+</header>
+
+<main>
+  <section class="left">
+    <label for="statement">题面</label>
+    <textarea id="statement">输入两个整数 a 和 b（同一行或分行均可），输出它们的和。</textarea>
+
+    <label for="samples">样例测试（JSON 数组，用于判题与反馈）</label>
+    <textarea id="samples">[
+  {"input": "1 2\n", "output": "3\n"},
+  {"input": "10\n20\n", "output": "30\n"}
+]</textarea>
+    <div class="hint">每轮失败后会把判题反馈追加到同一 prompt 再试；点开始即可看到逐轮过程。</div>
+
+    <div class="row">
+      <select id="maxIter">
+        <option value="1">1 轮</option>
+        <option value="2">2 轮</option>
+        <option value="3" selected>3 轮（默认）</option>
+      </select>
+      <button class="primary" id="runBtn">开始解题</button>
+      <button id="clearBtn">清空</button>
+    </div>
+    <div class="hint" id="errHint" style="color:var(--bad)"></div>
+  </section>
+
+  <section class="right">
+    <div class="statusbar" id="statusbar">就绪</div>
+    <div id="rounds"><div class="empty">提交题面后，这里会实时显示每一轮的过程</div></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+async function refreshHealth(){
+  try{
+    const r = await fetch('/health');
+    const h = await r.json();
+    $('modelPill').textContent = h.vllm.models ? h.vllm.models[0] : 'model';
+    const ok = h.status === 'ok';
+    $('healthPill').textContent = ok ? 'vLLM 就绪' : 'vLLM 降级';
+    $('healthPill').className = 'pill ' + (ok ? 'ok' : 'bad');
+  }catch(e){
+    $('healthPill').textContent = '服务不可用';
+    $('healthPill').className = 'pill bad';
+  }
+}
+refreshHealth();
+setInterval(refreshHealth, 15000);
+
+function addRound(n){
+  const div = document.createElement('div');
+  div.className = 'round';
+  div.id = 'round-' + n;
+  div.innerHTML = `<h3>第 ${n} 轮 <span class="meta" id="r${n}-status">生成中…</span></h3>
+    <div class="body">
+      <div class="stream" id="r${n}-stream"></div>
+      <pre class="code" id="r${n}-code" style="display:none"></pre>
+      <div id="r${n}-judge" style="margin-top:10px"></div>
+    </div>`;
+  const holder = $('rounds');
+  if (holder.querySelector('.empty')) holder.innerHTML = '';
+  holder.appendChild(div);
+  div.scrollIntoView({behavior:'smooth', block:'end'});
+}
+
+function setStatus(t){ $('statusbar').textContent = t; }
+
+$('clearBtn').onclick = () => { $('rounds').innerHTML = '<div class="empty">提交题面后，这里会实时显示每一轮的过程</div>'; setStatus('就绪'); };
+
+$('runBtn').onclick = async () => {
+  const btn = $('runBtn');
+  $('errHint').textContent = '';
+  let samples = [];
+  try { samples = JSON.parse($('samples').value || '[]'); }
+  catch(e){ $('errHint').textContent = '样例 JSON 解析失败：' + e.message; return; }
+
+  const body = {
+    statement: $('statement').value,
+    samples: samples,
+    max_iter: parseInt($('maxIter').value, 10),
+    lang: 'python'
+  };
+  if (!body.statement.trim()){ $('errHint').textContent = '题面不能为空'; return; }
+
+  btn.disabled = true;
+  $('rounds').innerHTML = '<div class="empty">连接推理服务…</div>';
+  const t0 = performance.now();
+  let ttft = null;
+  try{
+    const resp = await fetch('/solve', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    if(!resp.ok || !resp.body) throw new Error('HTTP ' + resp.status);
+
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    let turn = '';
+    while(true){
+      const {value, done} = await reader.read();
+      if(done) break;
+      buf += dec.decode(value, {stream:true});
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for(const part of parts){
+        const line = part.split('\n').find(l => l.startsWith('data:'));
+        if(!line) continue;
+        let ev;
+        try { ev = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
+        handle(ev);
+      }
+    }
+  }catch(e){
+    $('errHint').textContent = '请求失败：' + e.message;
+  }finally{
+    btn.disabled = false;
+  }
+
+  function handle(ev){
+    if(ev.type === 'round_start'){
+      turn = ev.round; addRound(ev.round);
+      $('r' + ev.round + '-status').textContent = '生成中…';
+      setStatus(`第 ${ev.round}/${ev.max_iter} 轮 · 生成中`);
+    } else if(ev.type === 'token'){
+      const el = $('r' + turn + '-stream');
+      if(el){ el.textContent += ev.text; el.scrollTop = el.scrollHeight; }
+      if(ttft === null){ ttft = performance.now() - t0; }
+    } else if(ev.type === 'code'){
+      const pre = $('r' + turn + '-code');
+      pre.style.display = 'block';
+      pre.textContent = ev.code || '（没有抽取到代码块）';
+      $('r' + turn + '-status').textContent = `${ev.completion_tokens} tokens`;
+    } else if(ev.type === 'judge'){
+      const box = $('r' + turn + '-judge');
+      const cls = ev.verdict === 'AC' ? 'AC' : ev.verdict;
+      box.innerHTML = `<span class="badge ${cls}">${ev.verdict}</span>
+        <span class="meta"> &nbsp;样例通过 ${ev.passed}/${ev.total}</span>`;
+    } else if(ev.type === 'done'){
+      const secs = ((performance.now() - t0)/1000).toFixed(1);
+      const cls = ev.verdict === 'AC' ? 'AC' : ev.verdict;
+      setStatus(`${secs}s · 共 ${ev.rounds} 轮 · 最终 <b class="badge ${cls}">${ev.verdict}</b>`
+        + (ttft ? ` · TTFT ${(ttft/1000).toFixed(2)}s` : ''));
+    } else if(ev.type === 'error'){
+      $('errHint').textContent = ev.message;
+      setStatus('出错');
+    }
+  }
+};
+</script>
+</body>
+</html>
