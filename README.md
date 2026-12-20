@@ -7,6 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.10-blue)]()
 [![Tests](https://img.shields.io/badge/tests-109%20passing-brightgreen)]()
 [![Cost](https://img.shields.io/badge/API%20cost-%C2%A531.88-informational)]()
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ---
 
@@ -331,4 +332,8 @@ cp-agent/
 
 ## 12. License
 
-见 [LICENSE](LICENSE)。（Apache-2.0 / MIT 待定，详见 [docs/license-options.md](docs/license-options.md)）
+本项目采用 **Apache License 2.0**，全文见 [LICENSE](LICENSE)。
+
+选择理由：包含专利授权与专利报复条款，允许商用与修改，适合希望展示工程能力同时保留
+后续商业可能的场景。备选方案（MIT / BSD-3 / AGPL）的对比记录在
+[docs/license-options.md](docs/license-options.md)。
