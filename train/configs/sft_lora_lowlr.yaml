@@ -1,0 +1,26 @@
+# LoRA SFT, lower learning rate for the small (657-row) dataset.
+#
+# 动机：10 epoch @ lr=1e-4 出现「loss 单调下降、训练集召回仍是 0、ep10 连 A+B 都退化为 WA」，
+# 属于学习率对 657 条数据偏高导致的过拟合/遗忘。这组配置把 lr 降一个量级、epoch 收到 4，
+# 并保留 ep2 的 checkpoint 方便早停。
+#
+#   python train/sft.py --config train/configs/sft_lora_lowlr.yaml --save-every 2
+#
+# 若召回仍为 0，则问题不是「停在哪一步」，而是训练目标里混入了大段自然语言（见 docs/p6-single-turn-plan.md §10）。
+
+model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+lr: 4.0e-5
+epochs: 4
+batch: 1
+grad_accum: 8
+max_seq_len: 1536
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+warmup_ratio: 0.05
+weight_decay: 0.0
+seed: 42
+max_grad_norm: 1.0
+dtype: fp16
+load_4bit: false
+save_every: 2

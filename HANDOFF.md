@@ -10,9 +10,9 @@
 | P1 sandbox 判题器 | 完成，**46 个单测** | `sandbox/README.md`、`docs/sandbox_bench*.json` |
 | P2 数据 | 完成，train 2520 / valid 85 / test 130 | `data/README.md`、`docs/dataset-stats.json`、`docs/validation-report.json` |
 | P3 LLM 客户端 + Agent | 完成，**20 个单测**，full test suite **66/66** | `agent/README.md`、`docs/agent-eval.md`、`docs/p3-report.md` |
-| P4 SFT | 未开始 | — |
-| P5 GRPO | 未开始 | — |
-| P6 评测与消融 | 未开始 | — |
+| P4 并发 / 放大样本 / 消融评测 | 完成：270 题 80.0%（CI 75.2–84.8）、消融 thinking 唯一显著 +17.5pp | `docs/agent-eval-p4.md`、`docs/p4-stats.json`、`docs/p4-baseline-analysis.json` |
+| P5 SFT | 数据集 689 条完成；**6 种配方均未超过 base（负结果）** | `docs/p6-full-report.md`（调试全记录）、`docs/p5-dataset.md`、`train/sft.py` |
+| P6 GRPO | **已试最小验证并失败**：直接对 base 做 GRPO（G=4、lr 1e-6），40+16 个样本 reward 全 0 → 组内无优势、无可学信号；结论 G 成立，暂缓 | `docs/p6-full-report.md` §11b、`train/grpo_min.py`、`runs/p6_grpo_min.json` |
 | P7 vLLM 服务 | 未开始 | — |
 
 ## 环境事实（实测，勿重复探测）
@@ -40,8 +40,21 @@
 cd ~/cp-agent
 V=~/venvs/cpagent/bin/python
 
-$V -m unittest discover -s tests          # 66 个测试
+$V -m unittest discover -s tests          # 81 个测试（P3 66 + P4 15）
 bash scripts/run_agent_val.sh 5 valid --thinking 0 --max-tokens 8192 --max-iter 3
+bash scripts/run_p4.sh jobs               # P4 作业列表
+bash scripts/run_p4_all.sh 4              # P4 全流程：并发 → 270 题 → 4 组消融（可断点续跑）
+python3 eval/p4_baseline.py               # P4 口径差异专项分析（80% vs 45-50%）
+bash scripts/run_p5_full.sh 37 49.7      # P5 拒绝采样：剩余 37 元熔断、总量 49.7 元封顶
+python3 eval/p5_acceptance.py             # 重建 SFT 文件 + 完整性审计
+python3 eval/smoke_sft.py --n 20 --seed 3 --adapter <ckpt>   # 单轮 dev 评测
+python3 eval/p6_train_recall.py --n 20 --seed 7              # 训练集召回
+python3 eval/screen_checkpoints.py --run-dir <dir> --include-final   # checkpoint 快筛
+python3 train/grpo_min.py --train-n 60 --rating-min 800 --rating-max 999   # GRPO 最小验证
+bash scripts/run_sft.sh                   # LoRA SFT 全量（~24 min，峰值 5.4 GiB）
+python3 train/sft.py --smoke 16 --steps 8  # 冒烟（约 1 min）
+python3 eval/p5_sft.py --limit 200 --max-cost-cny 5   # 小批量校准（旧用例，预算按本进程算）
+python3 eval/p5_aggregate.py              # 跨续跑汇总（cost 由 token 重算）
 $V data/validate.py --write-clean         # 校验 + 写 *.clean.jsonl
 $V data/stats.py --suffix .clean
 $V data/select_bucket.py --suffix .clean --write-jsonl
@@ -55,7 +68,7 @@ $V data/select_bucket.py --suffix .clean --write-jsonl
 4. 长解法 >16k token 仍会被截断，表现为 CE/RE。
 5. 编辑器工具无法覆盖 `\\wsl.localhost` 上的已存在文件，需先 `rm` 再写。
 
-## 下一步（P4 SFT）
+## 下一步（P4 评测跑完后进入 P5 SFT）
 
 - 数据：`data/processed/train.clean.jsonl` 或 `buckets/grpo_800_1600.jsonl`（SFT 用前者）
 - 模型：Qwen2.5-Coder-1.5B-Instruct；LoRA（r=16/32），8 GiB 内跑通并打印峰值显存

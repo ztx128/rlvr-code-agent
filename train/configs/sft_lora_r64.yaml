@@ -1,0 +1,24 @@
+# H: same as B′ (code-only, low lr) but with a much larger LoRA capacity.
+#
+#   python train/sft.py --config train/configs/sft_lora_r64.yaml \
+#       --data data/processed/sft/sft_code_only.jsonl --skip-contract
+#
+# rank 16 -> 64, alpha 32 -> 128 (same alpha/r = 2.0 scaling), lr 4e-5, 4 epochs.
+# 这是这条调试线的最后一次尝试；无论结果如何都作为最终结论的依据。
+
+model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+lr: 4.0e-5
+epochs: 4
+batch: 1
+grad_accum: 8
+max_seq_len: 1536
+lora_rank: 64
+lora_alpha: 128
+lora_dropout: 0.05
+warmup_ratio: 0.05
+weight_decay: 0.0
+seed: 42
+max_grad_norm: 1.0
+dtype: fp16
+load_4bit: false
+save_every: 2
