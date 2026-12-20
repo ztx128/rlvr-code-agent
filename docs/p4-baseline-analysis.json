@@ -1,0 +1,441 @@
+{
+  "composition": {
+    "dev": {
+      "n": 200,
+      "ratings": {
+        "n": 200,
+        "min": 800,
+        "p25": 900,
+        "median": 1200.0,
+        "p75": 1500,
+        "max": 1600,
+        "mean": 1182.5
+      },
+      "buckets": {
+        "800-1600": 200
+      },
+      "rating_bins": {
+        "1200-1399": 37,
+        "800-999": 60,
+        "1400-1600": 71,
+        "1000-1199": 32
+      },
+      "holdout_sizes": {
+        "10": 198,
+        "6": 1,
+        "2": 1
+      }
+    },
+    "test": {
+      "n": 50,
+      "ratings": {
+        "n": 50,
+        "min": 800,
+        "p25": 800,
+        "median": 1000.0,
+        "p75": 1300,
+        "max": 1600,
+        "mean": 1080.0
+      },
+      "buckets": {
+        "800-1600": 50
+      },
+      "rating_bins": {
+        "1000-1199": 9,
+        "1400-1600": 8,
+        "800-999": 21,
+        "1200-1399": 12
+      },
+      "holdout_sizes": {
+        "10": 49,
+        "8": 1
+      }
+    },
+    "valid": {
+      "n": 20,
+      "ratings": {
+        "n": 20,
+        "min": 800,
+        "p25": 1000,
+        "median": 1700.0,
+        "p75": 2700,
+        "max": 3400,
+        "mean": 1875.0
+      },
+      "buckets": {
+        "800-1600": 10,
+        "other_rated": 10
+      },
+      "rating_bins": {
+        "1200-1399": 3,
+        "800-999": 5,
+        "2601-4000": 6,
+        "1601-2000": 2,
+        "2001-2600": 2,
+        "1000-1199": 1,
+        "1400-1600": 1
+      },
+      "holdout_sizes": {
+        "10": 20
+      }
+    },
+    "pooled": {
+      "n": 270,
+      "buckets": {
+        "800-1600": 260,
+        "other_rated": 10
+      },
+      "rating_bins": {
+        "1200-1399": 52,
+        "800-999": 86,
+        "1400-1600": 80,
+        "1000-1199": 42,
+        "2601-4000": 6,
+        "1601-2000": 2,
+        "2001-2600": 2
+      },
+      "rating_mean": 1214.8
+    }
+  },
+  "criteria": {
+    "p3_valid20": {
+      "config": {
+        "max_iter": 3,
+        "enable_stress": false,
+        "enable_reflect": true,
+        "lang": "python",
+        "time_limit_s": 2.0,
+        "mem_limit_mb": 256,
+        "stress_rounds": 8
+      },
+      "eval_tests": "holdout",
+      "n": 20,
+      "passed": 10,
+      "pass_rate": 50.0,
+      "holdout_sizes": {
+        "10": 20
+      }
+    },
+    "p4_scale": {
+      "config": {
+        "max_iter": 3,
+        "enable_stress": false,
+        "enable_reflect": true,
+        "lang": "python",
+        "time_limit_s": 2.0,
+        "mem_limit_mb": 256,
+        "stress_rounds": 8
+      },
+      "eval_tests": "holdout",
+      "n": 270,
+      "passed": 216,
+      "pass_rate": 80.0,
+      "holdout_sizes": {
+        "10": 267,
+        "6": 1,
+        "2": 1,
+        "8": 1
+      }
+    },
+    "identical_config": true,
+    "judge_call": "tools.judge(code, tests, lang, cfg.time_limit_s, cfg.mem_limit_mb) in both"
+  },
+  "valid20_subset": {
+    "n": 20,
+    "passed": 10,
+    "pass_rate": 50.0,
+    "ci95": [
+      30.0,
+      70.0
+    ],
+    "bucket_800_1600": {
+      "n": 10,
+      "passed": 9
+    },
+    "bucket_other": {
+      "n": 10,
+      "passed": 1
+    },
+    "per_problem": [
+      {
+        "id": "codeforces_1548_D1_eec97595",
+        "rating": 2300,
+        "bucket": "other_rated",
+        "p3_run1": true,
+        "p3_run2": false,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1551_B1_98b17c1c",
+        "rating": 800,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": true,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1552_D_7638f833",
+        "rating": 1800,
+        "bucket": "other_rated",
+        "p3_run1": true,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1553_A_2f16c53b",
+        "rating": 800,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": true,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1553_I_35d9bb4c",
+        "rating": 3400,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1555_A_b6274665",
+        "rating": 900,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": true,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1555_C_edbc9758",
+        "rating": 1300,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": true,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1555_F_a082983d",
+        "rating": 2700,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1560_A_30541565",
+        "rating": 800,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": true,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1560_D_6f9526da",
+        "rating": 1300,
+        "bucket": "800-1600",
+        "p3_run1": false,
+        "p3_run2": true,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1562_E_44815966",
+        "rating": 2500,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1566_H_d51baa93",
+        "rating": 3200,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1567_B_44b415b1",
+        "rating": 1000,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": true,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1567_C_37ef6d0b",
+        "rating": 1600,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": false,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1569_D_d40d30d6",
+        "rating": 1900,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1572_C_e0320773",
+        "rating": 2700,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1572_E_6b6e67b7",
+        "rating": 3000,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1572_F_00f3d332",
+        "rating": 3400,
+        "bucket": "other_rated",
+        "p3_run1": false,
+        "p3_run2": true,
+        "p4_scale": false
+      },
+      {
+        "id": "codeforces_1573_A_7b1b68dd",
+        "rating": 800,
+        "bucket": "800-1600",
+        "p3_run1": false,
+        "p3_run2": false,
+        "p4_scale": true
+      },
+      {
+        "id": "codeforces_1574_C_e42b6ad1",
+        "rating": 1300,
+        "bucket": "800-1600",
+        "p3_run1": true,
+        "p3_run2": true,
+        "p4_scale": false
+      }
+    ],
+    "agreement": {
+      "p3run1_vs_p4": 80.0,
+      "p3run1_vs_p3run2": 75.0,
+      "p3run2_vs_p4": 75.0
+    }
+  },
+  "pass_by_split": {
+    "dev": {
+      "n": 200,
+      "passed": 169,
+      "pass_rate": 84.5,
+      "ci95": [
+        79.0,
+        89.5
+      ]
+    },
+    "test": {
+      "n": 50,
+      "passed": 37,
+      "pass_rate": 74.0,
+      "ci95": [
+        60.0,
+        86.0
+      ]
+    },
+    "valid": {
+      "n": 20,
+      "passed": 10,
+      "pass_rate": 50.0,
+      "ci95": [
+        30.0,
+        70.0
+      ]
+    }
+  },
+  "pass_by_bucket": {
+    "800-1600": {
+      "n": 260,
+      "passed": 215,
+      "pass_rate": 82.7,
+      "ci95": [
+        78.1,
+        87.3
+      ]
+    },
+    "other_rated": {
+      "n": 10,
+      "passed": 1,
+      "pass_rate": 10.0,
+      "ci95": [
+        0.0,
+        30.0
+      ]
+    }
+  },
+  "pass_by_rating_bin": {
+    "800-999": {
+      "n": 86,
+      "passed": 79,
+      "pass_rate": 91.9,
+      "ci95": [
+        86.0,
+        97.7
+      ]
+    },
+    "1000-1199": {
+      "n": 42,
+      "passed": 35,
+      "pass_rate": 83.3,
+      "ci95": [
+        71.4,
+        92.9
+      ]
+    },
+    "1200-1399": {
+      "n": 52,
+      "passed": 42,
+      "pass_rate": 80.8,
+      "ci95": [
+        69.2,
+        90.4
+      ]
+    },
+    "1400-1600": {
+      "n": 80,
+      "passed": 59,
+      "pass_rate": 73.8,
+      "ci95": [
+        63.7,
+        82.5
+      ]
+    },
+    "1601-2000": {
+      "n": 2,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "2001-2600": {
+      "n": 2,
+      "passed": 1,
+      "pass_rate": 50.0,
+      "ci95": [
+        0.0,
+        100.0
+      ]
+    },
+    "2601-4000": {
+      "n": 6,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

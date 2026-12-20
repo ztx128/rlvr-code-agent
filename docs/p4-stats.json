@@ -1,0 +1,1201 @@
+{
+  "generated_at": "2026-12-17 13:11:16",
+  "jobs": {
+    "t1_serial": {
+      "description": "task1: 20 valid problems, serial (concurrency 1)",
+      "aggregate": {
+        "n": 20,
+        "errors": 0,
+        "passed": 13,
+        "pass_rate": 65.0,
+        "ci95": [
+          45.0,
+          85.0
+        ],
+        "verdicts": {
+          "AC": 13,
+          "CE": 3,
+          "WA": 3,
+          "RE": 1
+        },
+        "avg_iterations": 2.05,
+        "avg_prompt_tokens": 6187.7,
+        "avg_completion_tokens": 8140.9,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 39.0,
+        "latency_p95_s": 374.0,
+        "latency_max_s": 520.8,
+        "truncated_steps": 6,
+        "samples_ac_but_eval_fail": 1,
+        "iters_not_ac_but_eval_pass": 1
+      },
+      "by_split": {
+        "valid": {
+          "n": 20,
+          "passed": 13,
+          "pass_rate": 65.0,
+          "ci95": [
+            45.0,
+            85.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 10,
+          "passed": 9,
+          "pass_rate": 90.0,
+          "ci95": [
+            70.0,
+            100.0
+          ]
+        },
+        "other_rated": {
+          "n": 10,
+          "passed": 4,
+          "pass_rate": 40.0,
+          "ci95": [
+            10.0,
+            70.0
+          ]
+        }
+      },
+      "wall_seconds": null,
+      "concurrency": 1,
+      "client_summary": {
+        "calls": 98,
+        "failures": 18,
+        "retries": 18,
+        "prompt_tokens": 113411,
+        "completion_tokens": 153788,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "t1_concurrent": {
+      "description": "task1: same 20 problems, concurrent (records the replay cache)",
+      "aggregate": {
+        "n": 20,
+        "errors": 0,
+        "passed": 10,
+        "pass_rate": 50.0,
+        "ci95": [
+          30.0,
+          70.0
+        ],
+        "verdicts": {
+          "AC": 10,
+          "WA": 8,
+          "CE": 1,
+          "RE": 1
+        },
+        "avg_iterations": 2.0,
+        "avg_prompt_tokens": 5880.1,
+        "avg_completion_tokens": 6032.4,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 24.5,
+        "latency_p95_s": 303.0,
+        "latency_max_s": 404.3,
+        "truncated_steps": 3,
+        "samples_ac_but_eval_fail": 2,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "valid": {
+          "n": 20,
+          "passed": 10,
+          "pass_rate": 50.0,
+          "ci95": [
+            30.0,
+            70.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 10,
+          "passed": 8,
+          "pass_rate": 80.0,
+          "ci95": [
+            50.0,
+            100.0
+          ]
+        },
+        "other_rated": {
+          "n": 10,
+          "passed": 2,
+          "pass_rate": 20.0,
+          "ci95": [
+            0.0,
+            50.0
+          ]
+        }
+      },
+      "wall_seconds": 543.2,
+      "concurrency": 4,
+      "client_summary": {
+        "calls": 106,
+        "failures": 20,
+        "retries": 20,
+        "prompt_tokens": 117603,
+        "completion_tokens": 120648,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "t1_replay_serial": {
+      "description": "task1: replay t1_concurrent responses serially (no API calls)",
+      "aggregate": {
+        "n": 19,
+        "errors": 1,
+        "passed": 10,
+        "pass_rate": 52.6,
+        "ci95": [
+          31.6,
+          73.7
+        ],
+        "verdicts": {
+          "AC": 10,
+          "WA": 7,
+          "CE": 1,
+          "ERROR": 1,
+          "RE": 1
+        },
+        "avg_iterations": 1.95,
+        "avg_prompt_tokens": 5836.9,
+        "avg_completion_tokens": 6244.4,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 0.1,
+        "latency_p95_s": 1.0,
+        "latency_max_s": 6.2,
+        "truncated_steps": 3,
+        "samples_ac_but_eval_fail": 2,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "valid": {
+          "n": 19,
+          "passed": 10,
+          "pass_rate": 52.6,
+          "ci95": [
+            31.6,
+            73.7
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 10,
+          "passed": 8,
+          "pass_rate": 80.0,
+          "ci95": [
+            50.0,
+            100.0
+          ]
+        },
+        "other_rated": {
+          "n": 9,
+          "passed": 2,
+          "pass_rate": 22.2,
+          "ci95": [
+            0.0,
+            55.6
+          ]
+        }
+      },
+      "wall_seconds": 13.0,
+      "concurrency": 1,
+      "client_summary": {
+        "calls": 0,
+        "failures": 0,
+        "retries": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "t1_replay_concurrent": {
+      "description": "task1: replay the same responses concurrently (no API calls)",
+      "aggregate": {
+        "n": 19,
+        "errors": 1,
+        "passed": 10,
+        "pass_rate": 52.6,
+        "ci95": [
+          31.6,
+          73.7
+        ],
+        "verdicts": {
+          "AC": 10,
+          "WA": 7,
+          "CE": 1,
+          "ERROR": 1,
+          "RE": 1
+        },
+        "avg_iterations": 1.95,
+        "avg_prompt_tokens": 5836.9,
+        "avg_completion_tokens": 6244.4,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 0.1,
+        "latency_p95_s": 2.0,
+        "latency_max_s": 6.1,
+        "truncated_steps": 3,
+        "samples_ac_but_eval_fail": 2,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "valid": {
+          "n": 19,
+          "passed": 10,
+          "pass_rate": 52.6,
+          "ci95": [
+            31.6,
+            73.7
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 10,
+          "passed": 8,
+          "pass_rate": 80.0,
+          "ci95": [
+            50.0,
+            100.0
+          ]
+        },
+        "other_rated": {
+          "n": 9,
+          "passed": 2,
+          "pass_rate": 22.2,
+          "ci95": [
+            0.0,
+            55.6
+          ]
+        }
+      },
+      "wall_seconds": 7.6,
+      "concurrency": 4,
+      "client_summary": {
+        "calls": 0,
+        "failures": 0,
+        "retries": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "scale": {
+      "description": "task2: dev 200 + test 800-1600 (50) + valid 20 = 270, baseline decoding",
+      "aggregate": {
+        "n": 270,
+        "errors": 0,
+        "passed": 216,
+        "pass_rate": 80.0,
+        "ci95": [
+          75.2,
+          84.8
+        ],
+        "verdicts": {
+          "AC": 216,
+          "WA": 50,
+          "CE": 3,
+          "RE": 1
+        },
+        "avg_iterations": 1.43,
+        "avg_prompt_tokens": 3428.7,
+        "avg_completion_tokens": 1577.0,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 5.2,
+        "latency_p95_s": 33.0,
+        "latency_max_s": 471.4,
+        "truncated_steps": 9,
+        "samples_ac_but_eval_fail": 10,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "dev": {
+          "n": 200,
+          "passed": 169,
+          "pass_rate": 84.5,
+          "ci95": [
+            79.0,
+            89.5
+          ]
+        },
+        "test": {
+          "n": 50,
+          "passed": 37,
+          "pass_rate": 74.0,
+          "ci95": [
+            60.0,
+            86.0
+          ]
+        },
+        "valid": {
+          "n": 20,
+          "passed": 10,
+          "pass_rate": 50.0,
+          "ci95": [
+            30.0,
+            70.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 260,
+          "passed": 215,
+          "pass_rate": 82.7,
+          "ci95": [
+            78.1,
+            87.3
+          ]
+        },
+        "other_rated": {
+          "n": 10,
+          "passed": 1,
+          "pass_rate": 10.0,
+          "ci95": [
+            0.0,
+            30.0
+          ]
+        }
+      },
+      "wall_seconds": 1253.6,
+      "concurrency": 4,
+      "client_summary": {
+        "calls": 1082,
+        "failures": 32,
+        "retries": 32,
+        "prompt_tokens": 925746,
+        "completion_tokens": 425796,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "abl_base": {
+      "description": "task3 baseline: 40 dev problems (seed 7), thinking off / 4096 / reflect on / stress off",
+      "aggregate": {
+        "n": 40,
+        "errors": 0,
+        "passed": 33,
+        "pass_rate": 82.5,
+        "ci95": [
+          70.0,
+          92.5
+        ],
+        "verdicts": {
+          "AC": 33,
+          "WA": 7
+        },
+        "avg_iterations": 1.38,
+        "avg_prompt_tokens": 3036.7,
+        "avg_completion_tokens": 980.7,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 5.6,
+        "latency_p95_s": 21.0,
+        "latency_max_s": 81.7,
+        "truncated_steps": 0,
+        "samples_ac_but_eval_fail": 2,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "dev": {
+          "n": 40,
+          "passed": 33,
+          "pass_rate": 82.5,
+          "ci95": [
+            70.0,
+            92.5
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 40,
+          "passed": 33,
+          "pass_rate": 82.5,
+          "ci95": [
+            70.0,
+            92.5
+          ]
+        }
+      },
+      "wall_seconds": null,
+      "concurrency": 6,
+      "client_summary": {
+        "calls": 132,
+        "failures": 2,
+        "retries": 2,
+        "prompt_tokens": 105681,
+        "completion_tokens": 33778,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "abl_thinking_on": {
+      "description": "task3: thinking ON, 8192 tokens (budget held equal with abl_tokens_8192)",
+      "aggregate": {
+        "n": 40,
+        "errors": 0,
+        "passed": 40,
+        "pass_rate": 100.0,
+        "ci95": [
+          100.0,
+          100.0
+        ],
+        "verdicts": {
+          "AC": 40
+        },
+        "avg_iterations": 1.0,
+        "avg_prompt_tokens": 2098.9,
+        "avg_completion_tokens": 5184.9,
+        "avg_reasoning_tokens": 4684.3,
+        "latency_median_s": 23.9,
+        "latency_p95_s": 143.0,
+        "latency_max_s": 171.5,
+        "truncated_steps": 0,
+        "samples_ac_but_eval_fail": 0,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "dev": {
+          "n": 40,
+          "passed": 40,
+          "pass_rate": 100.0,
+          "ci95": [
+            100.0,
+            100.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 40,
+          "passed": 40,
+          "pass_rate": 100.0,
+          "ci95": [
+            100.0,
+            100.0
+          ]
+        }
+      },
+      "wall_seconds": 368.1,
+      "concurrency": 6,
+      "client_summary": {
+        "calls": 120,
+        "failures": 4,
+        "retries": 4,
+        "prompt_tokens": 83955,
+        "completion_tokens": 207394,
+        "reasoning_tokens": 187372,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "abl_tokens_8192": {
+      "description": "task3: thinking OFF, max_tokens 8192 (vs baseline 4096)",
+      "aggregate": {
+        "n": 40,
+        "errors": 0,
+        "passed": 31,
+        "pass_rate": 77.5,
+        "ci95": [
+          65.0,
+          90.0
+        ],
+        "verdicts": {
+          "AC": 31,
+          "WA": 9
+        },
+        "avg_iterations": 1.45,
+        "avg_prompt_tokens": 3155.2,
+        "avg_completion_tokens": 1429.2,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 6.2,
+        "latency_p95_s": 23.0,
+        "latency_max_s": 171.2,
+        "truncated_steps": 1,
+        "samples_ac_but_eval_fail": 2,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "dev": {
+          "n": 40,
+          "passed": 31,
+          "pass_rate": 77.5,
+          "ci95": [
+            65.0,
+            90.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 40,
+          "passed": 31,
+          "pass_rate": 77.5,
+          "ci95": [
+            65.0,
+            90.0
+          ]
+        }
+      },
+      "wall_seconds": 213.2,
+      "concurrency": 6,
+      "client_summary": {
+        "calls": 164,
+        "failures": 2,
+        "retries": 2,
+        "prompt_tokens": 126210,
+        "completion_tokens": 57168,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "abl_reflect_off": {
+      "description": "task3: reflect OFF (retry code directly), everything else baseline",
+      "aggregate": {
+        "n": 40,
+        "errors": 0,
+        "passed": 31,
+        "pass_rate": 77.5,
+        "ci95": [
+          65.0,
+          90.0
+        ],
+        "verdicts": {
+          "AC": 31,
+          "WA": 9
+        },
+        "avg_iterations": 1.43,
+        "avg_prompt_tokens": 2543.4,
+        "avg_completion_tokens": 868.3,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 5.8,
+        "latency_p95_s": 16.0,
+        "latency_max_s": 25.1,
+        "truncated_steps": 0,
+        "samples_ac_but_eval_fail": 2,
+        "iters_not_ac_but_eval_pass": 1
+      },
+      "by_split": {
+        "dev": {
+          "n": 40,
+          "passed": 31,
+          "pass_rate": 77.5,
+          "ci95": [
+            65.0,
+            90.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 40,
+          "passed": 31,
+          "pass_rate": 77.5,
+          "ci95": [
+            65.0,
+            90.0
+          ]
+        }
+      },
+      "wall_seconds": 55.4,
+      "concurrency": 6,
+      "client_summary": {
+        "calls": 137,
+        "failures": 0,
+        "retries": 0,
+        "prompt_tokens": 101738,
+        "completion_tokens": 34731,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "abl_stress_on": {
+      "description": "task3: stress ON (differential testing after samples pass)",
+      "aggregate": {
+        "n": 40,
+        "errors": 0,
+        "passed": 31,
+        "pass_rate": 77.5,
+        "ci95": [
+          65.0,
+          90.0
+        ],
+        "verdicts": {
+          "AC": 31,
+          "WA": 9
+        },
+        "avg_iterations": 1.68,
+        "avg_prompt_tokens": 4280.6,
+        "avg_completion_tokens": 1493.5,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 10.5,
+        "latency_p95_s": 35.0,
+        "latency_max_s": 49.0,
+        "truncated_steps": 0,
+        "samples_ac_but_eval_fail": 2,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "dev": {
+          "n": 40,
+          "passed": 31,
+          "pass_rate": 77.5,
+          "ci95": [
+            65.0,
+            90.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 40,
+          "passed": 31,
+          "pass_rate": 77.5,
+          "ci95": [
+            65.0,
+            90.0
+          ]
+        }
+      },
+      "wall_seconds": 103.0,
+      "concurrency": 6,
+      "client_summary": {
+        "calls": 224,
+        "failures": 1,
+        "retries": 1,
+        "prompt_tokens": 171223,
+        "completion_tokens": 59739,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "repl_thinking_off": {
+      "description": "replication: test 800-1600 (50 problems), thinking OFF / 4096 / reflect on / stress off",
+      "aggregate": {
+        "n": 50,
+        "errors": 0,
+        "passed": 42,
+        "pass_rate": 84.0,
+        "ci95": [
+          72.0,
+          92.0
+        ],
+        "verdicts": {
+          "AC": 42,
+          "WA": 8
+        },
+        "avg_iterations": 1.44,
+        "avg_prompt_tokens": 4214.6,
+        "avg_completion_tokens": 1214.5,
+        "avg_reasoning_tokens": 0.0,
+        "latency_median_s": 6.8,
+        "latency_p95_s": 27.0,
+        "latency_max_s": 52.3,
+        "truncated_steps": 0,
+        "samples_ac_but_eval_fail": 1,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "test": {
+          "n": 50,
+          "passed": 42,
+          "pass_rate": 84.0,
+          "ci95": [
+            72.0,
+            92.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 50,
+          "passed": 42,
+          "pass_rate": 84.0,
+          "ci95": [
+            72.0,
+            92.0
+          ]
+        }
+      },
+      "wall_seconds": 107.7,
+      "concurrency": 6,
+      "client_summary": {
+        "calls": 208,
+        "failures": 2,
+        "retries": 2,
+        "prompt_tokens": 210732,
+        "completion_tokens": 60726,
+        "reasoning_tokens": 0,
+        "priced": false,
+        "cost_estimate": null
+      }
+    },
+    "repl_thinking_on": {
+      "description": "replication: the same 50 test problems, thinking ON / 8192",
+      "aggregate": {
+        "n": 50,
+        "errors": 0,
+        "passed": 50,
+        "pass_rate": 100.0,
+        "ci95": [
+          100.0,
+          100.0
+        ],
+        "verdicts": {
+          "AC": 50
+        },
+        "avg_iterations": 1.02,
+        "avg_prompt_tokens": 2686.5,
+        "avg_completion_tokens": 5787.4,
+        "avg_reasoning_tokens": 5208.7,
+        "latency_median_s": 35.6,
+        "latency_p95_s": 127.0,
+        "latency_max_s": 267.5,
+        "truncated_steps": 0,
+        "samples_ac_but_eval_fail": 0,
+        "iters_not_ac_but_eval_pass": 0
+      },
+      "by_split": {
+        "test": {
+          "n": 50,
+          "passed": 50,
+          "pass_rate": 100.0,
+          "ci95": [
+            100.0,
+            100.0
+          ]
+        }
+      },
+      "by_bucket": {
+        "800-1600": {
+          "n": 50,
+          "passed": 50,
+          "pass_rate": 100.0,
+          "ci95": [
+            100.0,
+            100.0
+          ]
+        }
+      },
+      "wall_seconds": 501.1,
+      "concurrency": 6,
+      "client_summary": {
+        "calls": 152,
+        "failures": 4,
+        "retries": 4,
+        "prompt_tokens": 134325,
+        "completion_tokens": 289372,
+        "reasoning_tokens": 260434,
+        "priced": false,
+        "cost_estimate": null
+      }
+    }
+  },
+  "task1": {
+    "serial_wall_s": null,
+    "concurrent_wall_s": 543.2,
+    "speedup": null,
+    "serial_s_per_problem": null,
+    "concurrent_s_per_problem": 27.2,
+    "live_serial_vs_concurrent": {
+      "a": "t1_serial",
+      "b": "t1_concurrent",
+      "n_common": 20,
+      "verdict_agreement_pct": 55.0,
+      "pass_agreement_pct": 65.0,
+      "code_identical_pct": 0.0,
+      "verdict_diffs": [
+        {
+          "id": "codeforces_1548_D1_eec97595",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 2
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 1
+          }
+        },
+        {
+          "id": "codeforces_1552_D_7638f833",
+          "a": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 2
+          },
+          "b": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 2
+          }
+        },
+        {
+          "id": "codeforces_1553_A_2f16c53b",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_1562_E_44815966",
+          "a": {
+            "verdict": "CE",
+            "passed": false,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_1567_C_37ef6d0b",
+          "a": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_1572_C_e0320773",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_1572_E_6b6e67b7",
+          "a": {
+            "verdict": "CE",
+            "passed": false,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_1572_F_00f3d332",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_1573_A_7b1b68dd",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        }
+      ]
+    },
+    "replay_serial_vs_concurrent": {
+      "a": "t1_replay_serial",
+      "b": "t1_replay_concurrent",
+      "n_common": 20,
+      "verdict_agreement_pct": 100.0,
+      "pass_agreement_pct": 100.0,
+      "code_identical_pct": 100.0,
+      "verdict_diffs": []
+    }
+  },
+  "task3": {
+    "pairs": {
+      "thinking": {
+        "n": 40,
+        "delta_pp": 17.5,
+        "ci95": [
+          7.5,
+          30.0
+        ],
+        "base_only": 0,
+        "var_only": 7,
+        "both": 33,
+        "neither": 0,
+        "mcnemar_p": 0.0156,
+        "base": "abl_base",
+        "variant": "abl_thinking_on",
+        "base_pass": 33,
+        "variant_pass": 40,
+        "avg_iters_base": 1.38,
+        "avg_iters_variant": 1.0,
+        "avg_completion_base": 980.7,
+        "avg_completion_variant": 5184.9,
+        "avg_latency_base": 9.8,
+        "avg_latency_variant": 44.3
+      },
+      "max_tokens": {
+        "n": 40,
+        "delta_pp": -5.0,
+        "ci95": [
+          -17.5,
+          7.5
+        ],
+        "base_only": 5,
+        "var_only": 3,
+        "both": 28,
+        "neither": 4,
+        "mcnemar_p": 0.7266,
+        "base": "abl_base",
+        "variant": "abl_tokens_8192",
+        "base_pass": 33,
+        "variant_pass": 31,
+        "avg_iters_base": 1.38,
+        "avg_iters_variant": 1.45,
+        "avg_completion_base": 980.7,
+        "avg_completion_variant": 1429.2,
+        "avg_latency_base": 9.8,
+        "avg_latency_variant": 12.9
+      },
+      "reflect": {
+        "n": 40,
+        "delta_pp": -5.0,
+        "ci95": [
+          -17.5,
+          10.0
+        ],
+        "base_only": 5,
+        "var_only": 3,
+        "both": 28,
+        "neither": 4,
+        "mcnemar_p": 0.7266,
+        "base": "abl_base",
+        "variant": "abl_reflect_off",
+        "base_pass": 33,
+        "variant_pass": 31,
+        "avg_iters_base": 1.38,
+        "avg_iters_variant": 1.43,
+        "avg_completion_base": 980.7,
+        "avg_completion_variant": 868.3,
+        "avg_latency_base": 9.8,
+        "avg_latency_variant": 7.5
+      },
+      "stress": {
+        "n": 40,
+        "delta_pp": -5.0,
+        "ci95": [
+          -17.5,
+          7.5
+        ],
+        "base_only": 5,
+        "var_only": 3,
+        "both": 28,
+        "neither": 4,
+        "mcnemar_p": 0.7266,
+        "base": "abl_base",
+        "variant": "abl_stress_on",
+        "base_pass": 33,
+        "variant_pass": 31,
+        "avg_iters_base": 1.38,
+        "avg_iters_variant": 1.68,
+        "avg_completion_base": 980.7,
+        "avg_completion_variant": 1493.5,
+        "avg_latency_base": 9.8,
+        "avg_latency_variant": 13.7
+      }
+    },
+    "replication": {
+      "thinking_replication": {
+        "n": 50,
+        "delta_pp": 16.0,
+        "ci95": [
+          6.0,
+          26.0
+        ],
+        "base_only": 0,
+        "var_only": 8,
+        "both": 42,
+        "neither": 0,
+        "mcnemar_p": 0.0078,
+        "base": "repl_thinking_off",
+        "variant": "repl_thinking_on",
+        "base_pass": 42,
+        "variant_pass": 50,
+        "avg_iters_base": 1.44,
+        "avg_iters_variant": 1.02,
+        "avg_completion_base": 1214.5,
+        "avg_completion_variant": 5787.4,
+        "avg_latency_base": 11.2,
+        "avg_latency_variant": 46.7
+      }
+    },
+    "noise_floor": {
+      "a": "abl_base",
+      "b": "scale",
+      "n_common": 40,
+      "verdict_agreement_pct": 77.5,
+      "pass_agreement_pct": 77.5,
+      "code_identical_pct": 5.0,
+      "verdict_diffs": [
+        {
+          "id": "codeforces_1046_C_0c24e9a9",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_1110_B_ba61c432",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_135_A_c17c5a90",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_472_B_51175fe7",
+          "a": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_546_C_e836c32d",
+          "a": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          }
+        },
+        {
+          "id": "codeforces_675_B_7d5c801d",
+          "a": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          },
+          "b": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          }
+        },
+        {
+          "id": "codeforces_840_A_52699b6b",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 2
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_915_B_ce61e30a",
+          "a": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          },
+          "b": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 3
+          }
+        },
+        {
+          "id": "codeforces_984_A_f943d1dc",
+          "a": {
+            "verdict": "WA",
+            "passed": false,
+            "iters": 1
+          },
+          "b": {
+            "verdict": "AC",
+            "passed": true,
+            "iters": 1
+          }
+        }
+      ]
+    }
+  }
+}
