@@ -1,0 +1,26 @@
+# LoRA SFT for the student model (Qwen2.5-Coder-1.5B-Instruct) on the P5 data.
+#
+#   python train/sft.py --smoke 32 --steps 20     # 冒烟：32 条、20 步，打印峰值显存
+#   python train/sft.py                           # 全量 689 条 × 3 epoch（实测 4.9 GiB / 6.4 s per step）
+#   python train/sft.py --rank 32                 # LoRA r=32
+#
+# 训练数据固定为 data/processed/sft/sft_single_turn.jsonl（689 条），
+# 不切分、不设 val；评测集 dev/test 只用于评估（见 docs/sft-manifest.json）。
+#
+# 显存坑：不要对 device_map 加载的模型再调 .to(cuda)，那会复制一份权重（4.9 -> 12.4 GiB）。
+
+model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+lr: 1.0e-4
+epochs: 3
+batch: 1
+grad_accum: 8
+max_seq_len: 1536
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+warmup_ratio: 0.03
+weight_decay: 0.0
+seed: 42
+max_grad_norm: 1.0
+dtype: fp16
+load_4bit: false

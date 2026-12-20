@@ -1,0 +1,69 @@
+{
+  "source": "/home/ztx/cp-agent/runs/p5/results.jsonl",
+  "n_attempted": 706,
+  "n_scored": 704,
+  "n_kept": 689,
+  "keep_rate": 97.6,
+  "passed": 696,
+  "pass_rate": 98.9,
+  "pass_rate_ci95": [
+    98.0,
+    99.6
+  ],
+  "verdicts": {
+    "AC": 696,
+    "CE": 2,
+    "RE": 3,
+    "WA": 3
+  },
+  "drop_reasons": {
+    "ac": 689,
+    "error": 2,
+    "not_ac_ce": 2,
+    "not_ac_re": 3,
+    "not_ac_wa": 3,
+    "truncated": 7
+  },
+  "errors": [
+    {
+      "id": "codeforces_1364_C_adc3f031",
+      "error": "RuntimeError: chat failed after 5 attempts: TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "codeforces_315_C_73f7d91f",
+      "error": "RuntimeError: chat failed after 5 attempts: TimeoutError: The read operation timed out"
+    }
+  ],
+  "by_bucket": {
+    "800-1600": {
+      "n": 706,
+      "kept": 689,
+      "pass_rate": 98.6
+    }
+  },
+  "avg_iterations": 1.02,
+  "avg_prompt_tokens": 2203.2,
+  "avg_completion_tokens": 5093.7,
+  "avg_reasoning_tokens": 4567.3,
+  "total_prompt_tokens": 1555473,
+  "total_completion_tokens": 3596180,
+  "total_reasoning_tokens": 3224521,
+  "latency_median_s": 25.5,
+  "latency_p95_s": 114.5,
+  "latency_max_s": 815.9,
+  "price_in_per_m": 2.0,
+  "price_out_per_m": 8.0,
+  "cost_estimate_cny": 31.8804,
+  "avg_cost_per_problem_cny": 0.04516,
+  "projected_cost_1917_cny": 86.56,
+  "config": {
+    "max_iter": 3,
+    "enable_stress": false,
+    "enable_reflect": true,
+    "lang": "python",
+    "time_limit_s": 2.0,
+    "mem_limit_mb": 256,
+    "stress_rounds": 8
+  },
+  "model": "deepseek-v4.1-flash"
+}

@@ -1,0 +1,107 @@
+{
+  "n_attempted": 706,
+  "n_scored": 704,
+  "n_kept": 689,
+  "pass_rate": 98.9,
+  "pass_rate_ci95": [
+    98.0,
+    99.6
+  ],
+  "drop_reasons": {
+    "ac": 689,
+    "error": 2,
+    "not_ac_ce": 2,
+    "not_ac_re": 3,
+    "not_ac_wa": 3,
+    "truncated": 7
+  },
+  "cost_cny": 31.8804,
+  "price_in_per_m": 2.0,
+  "price_out_per_m": 8.0,
+  "rating_bins": {
+    "800-999": {
+      "attempted": 147,
+      "kept": 147,
+      "retention_pct": 100.0
+    },
+    "1000-1199": {
+      "attempted": 125,
+      "kept": 123,
+      "retention_pct": 98.4
+    },
+    "1200-1399": {
+      "attempted": 168,
+      "kept": 163,
+      "retention_pct": 97.0
+    },
+    "1400-1600": {
+      "attempted": 266,
+      "kept": 256,
+      "retention_pct": 96.2
+    }
+  },
+  "checks": {
+    "not_reward_judged": 0,
+    "not_ac": 0,
+    "truncated_in_kept": 0,
+    "reasoning_leak": 0,
+    "missing_trace": 0,
+    "missing_plan": 0
+  },
+  "tokens_api": {
+    "prompt": {
+      "n": 706,
+      "mean": 2203.2,
+      "median": 2125.0,
+      "p90": 2975,
+      "max": 6606
+    },
+    "completion": {
+      "n": 706,
+      "mean": 5093.7,
+      "median": 3354.5,
+      "p90": 9805,
+      "max": 82633
+    },
+    "reasoning": {
+      "n": 706,
+      "mean": 4567.3,
+      "median": 2788.5,
+      "p90": 9008,
+      "max": 82585
+    },
+    "completion_without_reasoning": {
+      "n": 706,
+      "mean": 526.4,
+      "median": 504.0,
+      "p90": 713,
+      "max": 1494
+    }
+  },
+  "chars_single_turn": {
+    "prompt": {
+      "n": 689,
+      "mean": 1830.7,
+      "median": 1737,
+      "p90": 2696,
+      "max": 5209
+    },
+    "completion": {
+      "n": 689,
+      "mean": 1017.0,
+      "median": 934,
+      "p90": 1512,
+      "max": 4345
+    }
+  },
+  "files": {
+    "/home/ztx/cp-agent/data/processed/sft/sft_800_1600.jsonl": {
+      "lines": 689,
+      "bytes": 3172774
+    },
+    "/home/ztx/cp-agent/data/processed/sft/sft_single_turn.jsonl": {
+      "lines": 689,
+      "bytes": 2976165
+    }
+  }
+}

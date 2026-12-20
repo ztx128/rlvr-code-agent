@@ -1,0 +1,50 @@
+{
+  "train": {
+    "path": "data/processed/sft/sft_single_turn.jsonl",
+    "lines": 689,
+    "sha256": "0624607718a940684708e8ca8b2feccb1d86d96a38fb2e4b0f69f518518c0739",
+    "fields": [
+      "code",
+      "completion",
+      "id",
+      "judged_on",
+      "prompt",
+      "rating",
+      "rating_bucket",
+      "source"
+    ],
+    "format": "single_turn: prompt = statement + samples + instruction; completion = 思路(最后一次 plan) + ```python code```",
+    "judged_on": "reward_tests (20 per problem)",
+    "split_policy": "ALL rows are training data; never carve a validation split out of it"
+  },
+  "eval": [
+    {
+      "split": "test",
+      "path": "data/processed/test.clean.jsonl",
+      "n": 130,
+      "note": "130 题，最终报告用一次",
+      "overlap_with_train": 0
+    },
+    {
+      "split": "dev",
+      "path": "data/processed/buckets/dev_heldout.jsonl",
+      "n": 200,
+      "note": "200 题，超参数选择",
+      "overlap_with_train": 0
+    },
+    {
+      "split": "valid",
+      "path": "data/processed/valid.clean.jsonl",
+      "n": 85,
+      "note": "85 题，训练中途快速检查",
+      "overlap_with_train": 0
+    }
+  ],
+  "rules": [
+    "train on all rows, in one split; no train/val split of the SFT file",
+    "hyper-parameter selection uses dev only",
+    "test is reported once, at the end",
+    "valid is a mid-training smoke check only",
+    "training script must assert overlap_with_train == 0 for every eval set"
+  ]
+}
