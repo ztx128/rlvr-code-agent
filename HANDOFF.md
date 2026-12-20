@@ -13,7 +13,7 @@
 | P4 并发 / 放大样本 / 消融评测 | 完成：270 题 80.0%（CI 75.2–84.8）、消融 thinking 唯一显著 +17.5pp | `docs/agent-eval-p4.md`、`docs/p4-stats.json`、`docs/p4-baseline-analysis.json` |
 | P5 SFT | 数据集 689 条完成；**6 种配方均未超过 base（负结果）** | `docs/p6-full-report.md`（调试全记录）、`docs/p5-dataset.md`、`train/sft.py` |
 | P6 GRPO | **已试最小验证并失败**：直接对 base 做 GRPO（G=4、lr 1e-6），40+16 个样本 reward 全 0 → 组内无优势、无可学信号；结论 G 成立，暂缓 | `docs/p6-full-report.md` §11b、`train/grpo_min.py`、`runs/p6_grpo_min.json` |
-| P7 vLLM 服务 | 未开始 | — |
+| P7 vLLM 服务 | **完成**：vLLM 0.8.5 + FastAPI SSE + 有界并发沙箱 + 单页前端；实测 QPS 0.047（串行）/0.089（并发2），TTFT p50 ~106 ms，显存 5212 MiB | `docs/p7-report.md`、`serve/`、`scripts/start_all.sh`、`docs/p7-bench-c1.json` |
 
 ## 环境事实（实测，勿重复探测）
 
