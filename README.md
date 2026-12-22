@@ -283,8 +283,9 @@ python eval/solve_new.py --problem /tmp/my_problem.json --backend vllm
   页头实时显示「本次会话已花费 ¥X.XXXX」；
 - **样例输入两种方式**：简单模式直接粘贴题目页 Example 的 Input / Output 原文（无需转义换行），
   前端自动拼成后端需要的 `[{"input","output"}]`；高级模式保留原始 JSON，可放多组样例；
-- **语言选择**：Python 3 / C++17，随请求以 `lang` 传给 `/solve`，prompt、代码抽取、沙箱判题
-  全部按所选语言执行。
+- **语言选择**：Python 3 / C++17，随请求以 `lang` 传给 `/solve`；**两条后端**（本地 single_turn
+  与强模型 multi_turn）的 prompt、代码抽取、沙箱判题都会按所选语言执行（`agent/prompts/*.md`
+  已参数化，Python 渲染结果与改造前逐字节一致）。
 
 **实测两条路径**（同一道 A+B，`max_iter=1`）：
 

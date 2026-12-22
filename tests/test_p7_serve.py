@@ -47,6 +47,42 @@ class TestGraphEvents(unittest.TestCase):
         self.assertTrue(final["solved"])
 
 
+class TestMultiTurnLanguage(unittest.TestCase):
+    """The multi-turn graph must ask the model for the selected language."""
+
+    CPP_ANSWER = ("思路：读入两个数相加\n\n```cpp\n#include <iostream>\n"
+                  "int main(){long long a,b;std::cin>>a>>b;std::cout<<a+b<<'\\n';}\n```")
+
+    def _prompts(self, lang: str):
+        client = MockClient([ANALYSIS, PLAN, self.CPP_ANSWER])
+        final = run_agent(client, AgentConfig(max_iter=1, lang=lang), STATEMENT, SAMPLES)
+        return client, final
+
+    def test_cpp_code_prompt_asks_for_cpp(self):
+        client, final = self._prompts("cpp")
+        code_prompt = client.calls[2]["messages"][-1]["content"]
+        self.assertIn("C++17", code_prompt)
+        self.assertIn("```cpp", code_prompt)
+        self.assertNotIn("sys.stdin", code_prompt)
+
+    def test_cpp_plan_prompt_mentions_target_language(self):
+        client, _ = self._prompts("cpp")
+        plan_prompt = client.calls[1]["messages"][-1]["content"]
+        self.assertIn("C++17", plan_prompt)
+
+    def test_python_prompts_stay_python(self):
+        client, _ = self._prompts("python")
+        code_prompt = client.calls[2]["messages"][-1]["content"]
+        self.assertIn("Python 3", code_prompt)
+        self.assertIn("```python", code_prompt)
+        self.assertNotIn("C++17", code_prompt)
+
+    def test_cpp_code_block_is_extracted(self):
+        _, final = self._prompts("cpp")
+        self.assertIn("#include <iostream>", final["code"])
+        self.assertTrue(final["solved"])
+
+
 class TestCostEstimate(unittest.TestCase):
     def setUp(self):
         self._saved = {k: os.environ.get(k) for k in

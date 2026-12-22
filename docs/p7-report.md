@@ -235,6 +235,28 @@ SSE 解析用 `fetch` + `ReadableStream` 手写（不引入第三方库）。
 
 ---
 
+## 7b. 修复记录：multi_turn 路径的 C++ 语言未透传
+
+**现象**：网页选 C++17 后，强模型 multi_turn 仍输出 Python 代码（`for _ in range(n)`、
+`sys.stdout.write`），判题必然 CE。
+
+**根因**：`lang` 只传到了 `extract_code()` 与 `tools.judge()`，而 `agent/prompts/{plan,code,reflect,stress}.md`
+是**硬编码 Python 的静态模板**（"Python 3 解法"、` ```python `、`sys.stdin`）。单轮路径的
+`agent/prompting.py` 早已语言化，所以本地 1.5B 的 C++ 正常；multi_turn 从未验证过 C++。
+
+**修复**：模板改为 `string.Template` 占位符（`$lang` / `$fence` / `$io_hint` / `$lib_hint` /
+`$lang_note`），`agent/graph.py` 新增 `LANG_PROFILES` 与 `lang_profile()`，各节点用 `**profile`
+渲染。**Python 的渲染结果与修改前逐字节一致**（回归测试 `tests/test_p7_serve.py::TestMultiTurnLanguage`
+断言 C++ 提示词含 `C++17`/```` ```cpp ```` 且不含 `sys.stdin`，Python 提示词保持不变）。
+
+**验证**（本地 vLLM，免费，`--lang cpp`，`max_iter=1`）：
+模型输出 `#include <iostream> ...`，沙箱编译通过并 **AC 2/2**。
+
+> 注意：这修复的是"指令未透传"的工程 bug，**不代表 1.5B 具备 C++ 能力**——模型只在 Python 上
+> 训练过，C++ 表现仍属未验证路径（UI/README 已声明）。
+
+---
+
 ## 8. 复现
 
 ```bash

@@ -67,6 +67,34 @@ def load_prompts() -> Dict[str, Template]:
     return out
 
 
+# Language-specific prompt pieces. The python values reproduce the original
+# templates byte-for-byte (P4 prompts are unchanged); cpp switches instruction,
+# code fence and I/O hints so the multi-turn graph actually asks for C++.
+LANG_PROFILES: Dict[str, Dict[str, str]] = {
+    "python": {
+        "lang": "Python 3",
+        "fence": "python",
+        "io_hint": "从 sys.stdin 读取全部输入，向 sys.stdout 打印答案，不要用文件。",
+        "io_hint_short": "从 sys.stdin 读输入，直接枚举出正确答案（复杂度差没关系，n 小时要正确）。",
+        "lib_hint": "不要 import 第三方库。",
+        "lang_note": "",
+    },
+    "cpp": {
+        "lang": "C++17",
+        "fence": "cpp",
+        "io_hint": "从标准输入（std::cin）读取全部输入，向标准输出（std::cout）打印答案，不要用文件。",
+        "io_hint_short": "从 std::cin 读输入，直接枚举出正确答案（复杂度差没关系，n 小时要正确）。",
+        "lib_hint": "只使用标准库头文件（可以用 #include <bits/stdc++.h>），不要 include 第三方库。",
+        "lang_note": "\n\n## 目标语言\n请用 C++17 实现（编译命令 g++ -std=c++17）。",
+    },
+}
+LANG_PROFILES["c++"] = LANG_PROFILES["cpp"]
+
+
+def lang_profile(lang: str) -> Dict[str, str]:
+    return LANG_PROFILES.get((lang or "python").lower(), LANG_PROFILES["python"])
+
+
 def format_samples(samples: List[Dict[str, str]], limit: int = MAX_SAMPLES_IN_PROMPT) -> str:
     chunks = []
     for i, test in enumerate(samples[:limit], 1):
@@ -89,6 +117,7 @@ def parse_kind(text: str) -> str:
 
 def build_agent(client: Any, cfg: AgentConfig, on_event: Optional[Any] = None):
     prompts = load_prompts()
+    profile = lang_profile(cfg.lang)
 
     def _emit(event: Dict[str, Any]) -> None:
         """Forward progress to an HTTP layer; a broken consumer must not kill the run."""
@@ -134,6 +163,7 @@ def build_agent(client: Any, cfg: AgentConfig, on_event: Optional[Any] = None):
             statement=state["statement"][:MAX_STATEMENT_CHARS],
             analysis=state.get("analysis", "")[:3000],
             feedback=state.get("feedback", "") or "(无)",
+            **profile,
         )
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
@@ -155,6 +185,7 @@ def build_agent(client: Any, cfg: AgentConfig, on_event: Optional[Any] = None):
             samples=state.get("samples_text") or format_samples(state.get("samples") or []),
             plan=state.get("plan", "")[:3000],
             feedback=state.get("feedback", "") or "(无)",
+            **profile,
         )
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
@@ -206,6 +237,7 @@ def build_agent(client: Any, cfg: AgentConfig, on_event: Optional[Any] = None):
         prompt = prompts["stress"].safe_substitute(
             statement=state["statement"][:MAX_STATEMENT_CHARS],
             samples=state.get("samples_text") or format_samples(state.get("samples") or []),
+            **profile,
         )
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
@@ -246,6 +278,7 @@ def build_agent(client: Any, cfg: AgentConfig, on_event: Optional[Any] = None):
             statement=state["statement"][:MAX_STATEMENT_CHARS],
             code=(state.get("code") or "")[:4000],
             feedback=state.get("feedback", "") or "(无反馈)",
+            **profile,
         )
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
