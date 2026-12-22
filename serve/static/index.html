@@ -6,15 +6,16 @@
 <title>rlvr-code-agent · 单轮解题演示</title>
 <style>
   :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;
-        --accent:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;}
+        --accent:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--money:#d2a8ff;}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
-  header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
   header h1{font-size:16px;margin:0;font-weight:600}
   header .spacer{flex:1}
   .pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   .pill.ok{color:var(--ok);border-color:#238636}
   .pill.bad{color:var(--bad);border-color:#da3633}
+  .pill.money{color:var(--money);border-color:#6e40c9;font-variant-numeric:tabular-nums}
   main{display:grid;grid-template-columns:minmax(340px,440px) 1fr;height:calc(100vh - 57px)}
   .left{border-right:1px solid var(--line);padding:16px;overflow:auto}
   .right{padding:16px 20px;overflow:auto}
@@ -29,8 +30,10 @@
   button.primary{background:#238636;border-color:#2ea043;font-weight:600;cursor:pointer}
   button.primary:disabled{opacity:.55;cursor:default}
   .hint{font-size:12px;color:var(--dim);margin-top:8px}
-  .warnbox{display:none;margin-top:8px;padding:8px 10px;border:1px solid #9e6a03;background:rgba(210,153,34,.12);color:var(--warn);border-radius:8px;font-size:12px}
+  .warnbox{display:none;margin-top:10px;padding:10px 12px;border:1px solid #9e6a03;background:rgba(210,153,34,.12);color:var(--warn);border-radius:8px;font-size:12.5px;line-height:1.6}
   .warnbox.show{display:block}
+  .warnbox label{display:flex;gap:8px;align-items:center;margin:10px 0 0;color:var(--warn);text-transform:none;letter-spacing:0;font-size:12.5px;cursor:pointer}
+  .warnbox input{width:16px;height:16px;accent-color:#d29922}
   .round{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden;background:var(--panel)}
   .round h3{margin:0;padding:9px 13px;font-size:13px;background:#1c2128;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
   .round .body{padding:12px 13px}
@@ -47,11 +50,11 @@
 </head>
 <body>
 <header>
-  <h1>rlvr-code-agent · 单轮解题演示</h1>
+  <h1>rlvr-code-agent · 解题演示</h1>
   <span class="pill" id="modelPill">model</span>
   <span class="pill" id="healthPill">checking…</span>
   <span class="spacer"></span>
-  <span class="meta">单轮管线 · 最多 3 轮重试</span>
+  <span class="pill money" id="costPill" title="本次页面会话累计（仅强模型计费）">本次会话 ¥0.0000</span>
 </header>
 
 <main>
@@ -65,7 +68,6 @@
       <button class="tab" id="tabJson">高级模式（JSON）</button>
     </div>
 
-    <!-- simple mode: paste raw CF "Example" text, no escaping needed -->
     <div id="paneSimple">
       <div class="grid2">
         <div>
@@ -81,7 +83,6 @@
         需要多个样例时切到高级模式。</div>
     </div>
 
-    <!-- advanced mode: the raw backend shape -->
     <div id="paneJson" style="display:none">
       <textarea id="samplesJson" style="height:150px">[
   {"input": "1 2\n", "output": "3\n"},
@@ -91,6 +92,10 @@
     </div>
 
     <div class="row">
+      <select id="modelSel" title="选择推理后端">
+        <option value="local" selected>模型：本地 1.5B（免费）</option>
+        <option value="strong">模型：强模型 deepseek（付费）</option>
+      </select>
       <select id="langSel">
         <option value="python" selected>Python 3</option>
         <option value="cpp">C++17</option>
@@ -104,8 +109,14 @@
       <button id="clearBtn">清空</button>
     </div>
 
+    <div class="warnbox" id="costWarn">
+      💰 <b>即将调用付费 API</b>（deepseek-v4.1-flash，multi_turn 工作流）。<br>
+      预计每次 <b>¥0.01 – ¥0.1</b>，最坏情况下限约 <b>¥0.6</b>（3 轮 × 8192 token 封顶）。
+      <label><input type="checkbox" id="costAck"> 我知道这会花钱，继续使用强模型</label>
+    </div>
+
     <div class="warnbox" id="cppWarn">
-      ⚠️ 当前学生模型只在 <b>Python</b> 上训练与验证过（P5 拒绝采样仅 Python，P6 的失败分析也基于 Python）。
+      ⚠️ 本地 1.5B 只在 <b>Python</b> 上训练与验证过（P5 拒绝采样仅 Python，P6 的失败分析也基于 Python）。
       切到 C++ 时格式与正确率都会明显变差，这属于预期行为，不是服务故障。
     </div>
     <div class="hint" id="errHint" style="color:var(--bad)"></div>
@@ -119,16 +130,26 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
+let sessionCost = 0.0;      // paid-backend spend for this page session
 
 // ---------------------------------------------------------------- health
 async function refreshHealth(){
   try{
     const r = await fetch('/health');
     const h = await r.json();
-    $('modelPill').textContent = h.vllm.models ? h.vllm.models[0] : 'model';
-    const ok = h.status === 'ok';
-    $('healthPill').textContent = ok ? 'vLLM 就绪' : 'vLLM 降级';
-    $('healthPill').className = 'pill ' + (ok ? 'ok' : 'bad');
+    const localName = (h.vllm.models && h.vllm.models[0]) || 'local';
+    const strongName = (h.strong && h.strong.model) || 'strong';
+    const configured = !!(h.strong && h.strong.configured);
+    $('healthPill').textContent = h.status === 'ok' ? 'vLLM 就绪' : 'vLLM 降级';
+    $('healthPill').className = 'pill ' + (h.status === 'ok' ? 'ok' : 'bad');
+    // disable the paid option when the API is not configured (no key in .env)
+    const opt = $('modelSel').querySelector('option[value="strong"]');
+    opt.disabled = !configured;
+    opt.textContent = configured
+      ? `模型：强模型 ${strongName}（付费）`
+      : `模型：强模型 ${strongName}（未配置 API Key）`;
+    $('modelPill').textContent = $('modelSel').value === 'local'
+      ? `本地 ${localName.split('/').pop()}` : `强模型 ${strongName}`;
   }catch(e){
     $('healthPill').textContent = '服务不可用';
     $('healthPill').className = 'pill bad';
@@ -139,46 +160,67 @@ setInterval(refreshHealth, 15000);
 
 // ---------------------------------------------------------------- modes
 let sampleMode = 'simple';
-function setMode(mode){
+function setSampleMode(mode){
   sampleMode = mode;
   const simple = mode === 'simple';
   $('tabSimple').classList.toggle('active', simple);
   $('tabJson').classList.toggle('active', !simple);
   $('paneSimple').style.display = simple ? '' : 'none';
   $('paneJson').style.display = simple ? 'none' : '';
-  if (simple) $('statementInput');
 }
-$('tabSimple').onclick = () => setMode('simple');
-$('tabJson').onclick = () => setMode('json');
+$('tabSimple').onclick = () => setSampleMode('simple');
+$('tabJson').onclick = () => setSampleMode('json');
 
-// C++ is an untested path for this model — say so in the UI.
+function syncModelUI(){
+  const strong = $('modelSel').value === 'strong';
+  $('costWarn').classList.toggle('show', strong);
+  $('modelPill').textContent = strong ? '强模型（付费）' : '本地 1.5B（免费）';
+  updateRunState();
+}
+function updateRunState(){
+  const strong = $('modelSel').value === 'strong';
+  const acked = !strong || $('costAck').checked;
+  $('runBtn').disabled = !acked;
+  $('runBtn').title = acked ? '' : '请先勾选"我知道这会花钱"';
+}
+$('modelSel').onchange = syncModelUI;
+$('costAck').onchange = updateRunState;
 $('langSel').onchange = () => {
-  $('cppWarn').classList.toggle('show', $('langSel').value === 'cpp');
+  const localOnly = $('modelSel').value === 'local';
+  $('cppWarn').classList.toggle('show', localOnly && $('langSel').value === 'cpp');
 };
+
+function addCost(cost){
+  if (cost === null || cost === undefined) return;
+  sessionCost += cost;
+  $('costPill').textContent = `本次会话 ¥${sessionCost.toFixed(4)}`;
+}
 
 // ---------------------------------------------------------------- samples
 function buildSamples(){
   if (sampleMode === 'json'){
     const raw = ($('samplesJson').value || '').trim();
     if (!raw) return [];
-    const parsed = JSON.parse(raw);            // throws -> caught by caller
+    const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) throw new Error('JSON 必须是数组');
     return parsed.map(s => ({input: String(s.input ?? ''), output: String(s.output ?? '')}));
   }
   const input = $('sampleIn').value;
   const output = $('sampleOut').value;
   if (!input.trim() && !output.trim()) return [];
-  return [{input: input, output: output}];     // raw text, no escaping
+  return [{input: input, output: output}];
 }
 
 // ---------------------------------------------------------------- rounds
-function addRound(n){
-  const div = document.createElement('div');
+function ensureRound(n){
+  let div = $('round-' + n);
+  if (div) return div;
+  div = document.createElement('div');
   div.className = 'round';
   div.id = 'round-' + n;
-  div.innerHTML = `<h3>第 ${n} 轮 <span class="meta" id="r${n}-status">生成中…</span></h3>
+  div.innerHTML = `<h3>第 ${n} 轮 <span class="meta" id="r${n}-status">进行中…</span></h3>
     <div class="body">
-      <div class="stream" id="r${n}-stream"></div>
+      <div class="stream" id="r${n}-stream" style="display:none"></div>
       <pre class="code" id="r${n}-code" style="display:none"></pre>
       <div id="r${n}-judge" style="margin-top:10px"></div>
     </div>`;
@@ -186,9 +228,26 @@ function addRound(n){
   if (holder.querySelector('.empty')) holder.innerHTML = '';
   holder.appendChild(div);
   div.scrollIntoView({behavior:'smooth', block:'end'});
+  return div;
 }
-
-function setStatus(t){ $('statusbar').textContent = t; }
+function appendStream(n, text){
+  const el = $('r' + n + '-stream');
+  el.style.display = 'block';
+  el.textContent += text;
+  el.scrollTop = el.scrollHeight;
+}
+function showCode(n, code){
+  const pre = $('r' + n + '-code');
+  pre.style.display = 'block';
+  pre.textContent = code || '（没有抽取到代码块）';
+}
+function showJudge(n, ev){
+  const box = $('r' + n + '-judge');
+  const cls = ev.verdict === 'AC' ? 'AC' : ev.verdict;
+  box.innerHTML = `<span class="badge ${cls}">${ev.verdict}</span>
+    <span class="meta"> &nbsp;样例通过 ${ev.passed}/${ev.total}</span>`;
+}
+function setStatus(t){ $('statusbar').innerHTML = t; }
 
 $('clearBtn').onclick = () => {
   $('rounds').innerHTML = '<div class="empty">提交题面后，这里会实时显示每一轮的过程</div>';
@@ -197,8 +256,12 @@ $('clearBtn').onclick = () => {
 
 // ---------------------------------------------------------------- submit
 $('runBtn').onclick = async () => {
-  const btn = $('runBtn');
   $('errHint').textContent = '';
+  const strong = $('modelSel').value === 'strong';
+  if (strong && !$('costAck').checked){
+    $('errHint').textContent = '请先勾选"我知道这会花钱"';
+    return;
+  }
 
   let samples;
   try { samples = buildSamples(); }
@@ -206,21 +269,19 @@ $('runBtn').onclick = async () => {
     $('errHint').textContent = (sampleMode === 'json' ? '样例 JSON 解析失败：' : '样例解析失败：') + e.message;
     return;
   }
-  if (!samples.length){
-    $('errHint').textContent = '请至少填写一组样例（判题需要）；只想要生成代码可以留空题面外的其他字段，但沙箱需要样例才能判分。';
-    return;
-  }
+  if (!samples.length){ $('errHint').textContent = '请至少填写一组样例（判题需要）'; return; }
   const statement = $('statement').value;
   if (!statement.trim()){ $('errHint').textContent = '题面不能为空'; return; }
 
-  const lang = $('langSel').value;
   const body = {
     statement: statement,
     samples: samples,
     max_iter: parseInt($('maxIter').value, 10),
-    lang: lang
+    lang: $('langSel').value,
+    model: strong ? 'strong' : 'local'
   };
 
+  const btn = $('runBtn');
   btn.disabled = true;
   $('rounds').innerHTML = '<div class="empty">连接推理服务…</div>';
   const t0 = performance.now();
@@ -232,7 +293,6 @@ $('runBtn').onclick = async () => {
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
     });
     if(!resp.ok || !resp.body) throw new Error('HTTP ' + resp.status);
-
     const reader = resp.body.getReader();
     const dec = new TextDecoder();
     let buf = '';
@@ -245,8 +305,7 @@ $('runBtn').onclick = async () => {
       for(const part of parts){
         const line = part.split('\n').find(l => l.startsWith('data:'));
         if(!line) continue;
-        let ev;
-        try { ev = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
+        let ev; try { ev = JSON.parse(line.slice(5).trim()); } catch(e){ continue; }
         handle(ev);
       }
     }
@@ -254,31 +313,54 @@ $('runBtn').onclick = async () => {
     $('errHint').textContent = '请求失败：' + e.message;
   }finally{
     btn.disabled = false;
+    updateRunState();
   }
 
   function handle(ev){
     if(ev.type === 'round_start'){
-      turn = ev.round; addRound(ev.round);
+      turn = ev.round; ensureRound(ev.round);
       $('r' + ev.round + '-status').textContent = '生成中…';
       setStatus(`第 ${ev.round}/${ev.max_iter} 轮 · 生成中`);
     } else if(ev.type === 'token'){
-      const el = $('r' + turn + '-stream');
-      if(el){ el.textContent += ev.text; el.scrollTop = el.scrollHeight; }
+      turn = ev.round; ensureRound(ev.round);
+      appendStream(ev.round, ev.text);
       if(ttft === null) ttft = performance.now() - t0;
+    } else if(ev.type === 'analyze'){
+      // multi-turn graph: analysis arrives before the first plan
+      ensureRound(1);
+      appendStream(1, '');  // keep layout; analysis is shown collapsed below
+      $('r1-status').textContent = '分析完成';
+    } else if(ev.type === 'plan'){
+      const n = ev.round || 1; ensureRound(n);
+      appendStream(n, (n === 1 ? '【思路 / plan】\n' : '\n【新思路 / plan】\n') + (ev.text || ''));
+      $('r' + n + '-status').textContent = '生成代码中…';
     } else if(ev.type === 'code'){
-      const pre = $('r' + turn + '-code');
-      pre.style.display = 'block';
-      pre.textContent = ev.code || '（没有抽取到代码块）';
-      $('r' + turn + '-status').textContent = `${ev.completion_tokens} tokens`;
+      const n = ev.round || 1; ensureRound(n);
+      showCode(n, ev.code);
+      $('r' + n + '-status').textContent = ev.completion_tokens
+        ? `${ev.completion_tokens} tokens` : '判题中…';
     } else if(ev.type === 'judge'){
-      const box = $('r' + turn + '-judge');
-      const cls = ev.verdict === 'AC' ? 'AC' : ev.verdict;
-      box.innerHTML = `<span class="badge ${cls}">${ev.verdict}</span>
-        <span class="meta"> &nbsp;样例通过 ${ev.passed}/${ev.total}</span>`;
+      const n = ev.round || 1; ensureRound(n);
+      showJudge(n, ev);
+    } else if(ev.type === 'reflect'){
+      const n = ev.round || 1; ensureRound(n);
+      appendStream(n, `\n【反思 / ${ev.kind || 'fix'}】\n` + (ev.text || ''));
+      $('r' + n + '-status').textContent = '反思完成';
+    } else if(ev.type === 'stress'){
+      const n = ev.round || 1; ensureRound(n);
+      appendStream(n, `\n【对拍】brute=${ev.brute_found} gen=${ev.gen_found}\n`);
     } else if(ev.type === 'done'){
       const secs = ((performance.now() - t0)/1000).toFixed(1);
       const cls = ev.verdict === 'AC' ? 'AC' : ev.verdict;
-      setStatus(`${secs}s · 共 ${ev.rounds} 轮 · 最终 <b class="badge ${cls}">${ev.verdict}</b>`
+      let extra = '';
+      if (ev.model === 'strong'){
+        addCost(ev.cost);
+        const usage = ev.usage || {};
+        extra = ` · 费用 ¥${(ev.cost ?? 0).toFixed(4)}`
+              + ` · tokens ${usage.prompt_tokens || 0}+${usage.completion_tokens || 0}`;
+      }
+      setStatus(`${secs}s · ${ev.model === 'strong' ? '强模型' : '本地'} · 共 ${ev.rounds} 轮 · 最终 `
+        + `<b class="badge ${cls}">${ev.verdict}</b>` + extra
         + (ttft ? ` · TTFT ${(ttft/1000).toFixed(2)}s` : ''));
     } else if(ev.type === 'error'){
       $('errHint').textContent = ev.message;

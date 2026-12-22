@@ -34,11 +34,13 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import FileResponse, StreamingResponse  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from agent.graph import AgentConfig  # noqa: E402
+from agent.envloader import estimate_cost, load_dotenv, price_pair  # noqa: E402
+from agent.graph import AgentConfig, run_agent  # noqa: E402
 from agent.single_turn import run_single_turn  # noqa: E402
 from agent.vllm_client import VLLMClient  # noqa: E402
 from serve.sandbox_service import SandboxBusy, SandboxService  # noqa: E402
 
+load_dotenv()                       # strong-model key/url/prices come from .env
 VLLM_URL = os.environ.get("VLLM_URL", "http://127.0.0.1:8001/v1")
 MODEL = os.environ.get("MODEL_NAME", "Qwen/Qwen2.5-Coder-1.5B-Instruct")
 STATIC_DIR = os.path.join(HERE, "static")
@@ -52,12 +54,45 @@ sandbox = SandboxService(max_concurrency=int(os.environ.get("JUDGE_CONCURRENCY",
 _client: Optional[VLLMClient] = None
 _started_at = time.time()
 
+# Session-wide spend for the paid backend (the UI also keeps its own tally).
+_cost_lock = threading.Lock()
+_cost_totals = {"requests": 0, "prompt_tokens": 0, "completion_tokens": 0, "cost": 0.0}
+
+
+def _record_cost(prompt_tokens: int, completion_tokens: int) -> Optional[float]:
+    cost = estimate_cost(prompt_tokens, completion_tokens)
+    with _cost_lock:
+        _cost_totals["requests"] += 1
+        _cost_totals["prompt_tokens"] += prompt_tokens
+        _cost_totals["completion_tokens"] += completion_tokens
+        if cost is not None:
+            _cost_totals["cost"] = round(_cost_totals["cost"] + cost, 6)
+    return cost
+
 
 def get_client() -> VLLMClient:
     global _client
     if _client is None:
         _client = VLLMClient(VLLM_URL, MODEL, max_tokens=1024)
     return _client
+
+
+def build_strong_client():
+    """Paid backend: deepseek-v4.1-flash from .env, thinking on, one client per request.
+
+    A fresh client per request keeps the per-request token counters (and thus the
+    cost estimate) exact; construction does no network I/O.
+    """
+    from agent.llm import OpenAICompatClient  # noqa: PLC0415
+
+    if not (os.environ.get("LLM_API_KEY") and os.environ.get("LLM_BASE_URL")):
+        raise RuntimeError("strong backend not configured: LLM_API_KEY / LLM_BASE_URL missing")
+    client = OpenAICompatClient.from_env("strong")
+    if hasattr(client, "enable_thinking"):
+        client.enable_thinking = True
+    if hasattr(client, "max_tokens"):
+        client.max_tokens = int(os.environ.get("STRONG_MAX_TOKENS", "8192"))
+    return client
 
 
 class Sample(BaseModel):
@@ -72,6 +107,9 @@ class SolveRequest(BaseModel):
     max_iter: int = Field(3, ge=1, le=5)
     time_limit_s: float = 2.0
     mem_limit_mb: int = 256
+    # "local" = Qwen2.5-Coder-1.5B via vLLM (free, single-turn pipeline)
+    # "strong" = deepseek-v4.1-flash via API (paid, multi-turn agent graph)
+    model: str = Field("local", pattern="^(local|strong)$")
 
 
 class JudgeRequest(BaseModel):
@@ -92,18 +130,34 @@ def health() -> Dict[str, Any]:
         vllm_detail = [m.get("id") for m in r.json().get("data", [])]
     except Exception as exc:  # noqa: BLE001
         vllm_detail = str(exc)[:200]
+    price_in, price_out = price_pair()
+    with _cost_lock:
+        totals = dict(_cost_totals)
     return {
         "status": "ok" if vllm_ok else "degraded",
         "uptime_s": round(time.time() - _started_at, 1),
         "vllm": {"url": VLLM_URL, "ok": vllm_ok, "models": vllm_detail},
         "sandbox": sandbox.stats(),
+        "strong": {
+            "configured": bool(os.environ.get("LLM_API_KEY") and os.environ.get("LLM_BASE_URL")),
+            "model": os.environ.get("LLM_MODEL", ""),
+            "price_in_per_m": price_in, "price_out_per_m": price_out,
+        },
+        "cost_totals": totals,
     }
 
 
 @app.get("/api/config")
 def config() -> Dict[str, Any]:
+    price_in, price_out = price_pair()
     return {"model": MODEL, "vllm_url": VLLM_URL, "pipeline": "single_turn",
-            "max_iter_default": 3, "judge_concurrency": sandbox.max_concurrency}
+            "max_iter_default": 3, "judge_concurrency": sandbox.max_concurrency,
+            "backends": {
+                "local": {"model": MODEL, "pipeline": "single_turn", "free": True},
+                "strong": {"model": os.environ.get("LLM_MODEL", "deepseek-v4.1-flash"),
+                           "pipeline": "multi_turn", "free": False,
+                           "price_in_per_m": price_in, "price_out_per_m": price_out},
+            }}
 
 
 @app.post("/judge")
@@ -128,14 +182,39 @@ async def solve(req: SolveRequest):
         loop.call_soon_threadsafe(queue.put_nowait, event)
 
     def worker() -> None:
+        started = time.perf_counter()
         cfg = AgentConfig(max_iter=req.max_iter, enable_reflect=True, enable_stress=False,
                           lang=req.lang, time_limit_s=req.time_limit_s,
                           mem_limit_mb=req.mem_limit_mb)
-        started = time.perf_counter()
         try:
+            if req.model == "strong":
+                strong = build_strong_client()
+                # same multi-turn workflow P4 evaluated; on_event only mirrors nodes
+                final = run_agent(strong, cfg, statement, samples, on_event=push)
+                stats = strong.summary() if hasattr(strong, "summary") else {}
+                prompt_tokens = int(stats.get("prompt_tokens") or 0)
+                completion_tokens = int(stats.get("completion_tokens") or 0)
+                cost = _record_cost(prompt_tokens, completion_tokens)
+                push({"type": "done",
+                      "model": "strong", "backend_model": strong.model,
+                      "verdict": final.get("verdict"),
+                      "passed": next((t.get("passed") for t in reversed(final.get("trace") or [])
+                                      if t.get("node") == "run_samples"), 0),
+                      "total": len(samples),
+                      "rounds": final.get("iteration"),
+                      "solved": final.get("solved"),
+                      "stop_reason": final.get("stop_reason"),
+                      "code": final.get("code"),
+                      "cost": cost,
+                      "usage": {"prompt_tokens": prompt_tokens,
+                                "completion_tokens": completion_tokens},
+                      "wall_ms": round((time.perf_counter() - started) * 1000, 1)})
+                return
+
             final = run_single_turn(get_client(), cfg, statement, samples,
                                     judge=sandbox.judge, on_event=push)
             push({"type": "done",
+                  "model": "local", "backend_model": MODEL,
                   "verdict": final["verdict"],
                   "passed": next((t.get("passed") for t in reversed(final["trace"])
                                   if t.get("node") == "run_samples"), 0),
@@ -144,6 +223,7 @@ async def solve(req: SolveRequest):
                   "solved": final["solved"],
                   "stop_reason": final["stop_reason"],
                   "code": final["code"],
+                  "cost": None,
                   "wall_ms": round((time.perf_counter() - started) * 1000, 1)})
         except Exception as exc:  # noqa: BLE001
             push({"type": "error", "message": f"{type(exc).__name__}: {exc}"})

@@ -183,6 +183,46 @@ SSE 解析用 `fetch` + `ReadableStream` 手写（不引入第三方库）。
 
 ---
 
+## 6b. 双后端：本地 1.5B + 强模型（付费）
+
+`/solve` 的 `model` 字段选择后端，前端下拉框对应两个选项：
+
+| `model` | 后端 | 工作流 | 费用 |
+|---|---|---|---|
+| `local`（默认） | Qwen2.5-Coder-1.5B @ vLLM | `single_turn.py` | 免费（本地 GPU） |
+| `strong` | deepseek-v4.1-flash @ API（`.env`） | `agent/graph.py` 的 **multi_turn** | 按 token 计费（¥2/M 入、¥8/M 出） |
+
+**强模型分支的实现**：`serve/app.py` 直接调用 `agent/graph.py:run_agent`，没有复制工作流逻辑；
+唯一新增的是 `run_agent(..., on_event=)` 回调（`graph.py` 每个节点结束后 emit 一个 dict，
+默认 `None` 时行为与 P4 完全一致，已由 `tests/test_p7_serve.py` 覆盖）。
+
+**事件映射**（前端按同一套卡片渲染）：
+
+| 事件 | 来源节点 | 前端表现 |
+|---|---|---|
+| `analyze` | analyze | 第 1 轮「分析完成」 |
+| `plan` | plan | 追加「思路 / plan」文本 |
+| `code` | code | 代码块 |
+| `judge` | run_samples | AC/WA/RE 徽章 + 通过数 |
+| `reflect` | reflect | 追加「反思 / fix」文本 |
+| `done` | 汇总 | 最终判定 + 轮数 + token + 费用 |
+
+**费用核算**：每个强模型请求使用独立的 `OpenAICompatClient`（构造无网络 IO），
+请求结束后用 `client.summary()` 的 token 数 × `.env` 单价计算；服务端累计值在 `/health.cost_totals`，
+页面右上角另有「本次会话已花费」的前端累计。
+
+**二次确认**：选中强模型时显示费用提示（预计 ¥0.01–0.1，上限约 ¥0.6），
+必须勾选「我知道这会花钱」才启用提交按钮；未配置 API Key 时该选项直接置灰。
+
+**实测**（同一道 A+B，`max_iter=1`）：
+
+| 后端 | 事件序列 | 耗时 | 结果 | 费用 |
+|---|---|---|---:|---:|
+| local | round_start / token×170 / code / judge / done | 3.1 s | RE | ¥0 |
+| strong | analyze / plan / code / judge / done | 20.6 s | **AC** | **¥0.0201**（678+2341 tokens） |
+
+---
+
 ## 7. 已知问题
 
 1. **首次请求慢**：vLLM 冷启动后的第一个 completion 约 2.5 s（warmup 已覆盖大部分，但仍有一次额外开销）；

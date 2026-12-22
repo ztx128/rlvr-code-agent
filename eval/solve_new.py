@@ -39,29 +39,13 @@ for _p in (HERE, ROOT):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from agent.envloader import estimate_cost, load_dotenv  # noqa: E402
 from agent.graph import AgentConfig, run_agent  # noqa: E402
 
 OUT_DIR = os.path.join(ROOT, "runs", "new_problem")
 
 
 # --------------------------------------------------------------------------
-def load_dotenv(path: str = os.path.join(ROOT, ".env")) -> dict:
-    """Minimal .env loader (no dependency); values are never printed."""
-    loaded = {}
-    if not os.path.exists(path):
-        return loaded
-    for raw in open(path, encoding="utf-8"):
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        key, value = key.strip(), value.strip().strip('"').strip("'")
-        if key and key not in os.environ:
-            os.environ[key] = value
-            loaded[key] = value
-    return loaded
-
-
 def read_problem(args) -> tuple:
     if args.problem:
         with open(args.problem, encoding="utf-8") as fh:
@@ -200,9 +184,7 @@ def main() -> int:
     completion_tokens = usage.get("completion_tokens", summary.get("completion_tokens", 0))
     price_in = float(os.environ.get("LLM_PRICE_IN_PER_M", 0) or 0)
     price_out = float(os.environ.get("LLM_PRICE_OUT_PER_M", 0) or 0)
-    cost = None
-    if price_in or price_out:
-        cost = prompt_tokens / 1e6 * price_in + completion_tokens / 1e6 * price_out
+    cost = estimate_cost(prompt_tokens, completion_tokens)
 
     print("\n" + "=" * 72)
     print(f"最终结果 : {final.get('verdict')}  solved={final.get('solved')}  "

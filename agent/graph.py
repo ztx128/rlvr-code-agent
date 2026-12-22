@@ -87,8 +87,17 @@ def parse_kind(text: str) -> str:
     return "fix"
 
 
-def build_agent(client: Any, cfg: AgentConfig):
+def build_agent(client: Any, cfg: AgentConfig, on_event: Optional[Any] = None):
     prompts = load_prompts()
+
+    def _emit(event: Dict[str, Any]) -> None:
+        """Forward progress to an HTTP layer; a broken consumer must not kill the run."""
+        if on_event is None:
+            return
+        try:
+            on_event(event)
+        except Exception:  # noqa: BLE001
+            pass
 
     def _append(state: AgentState, entry: Dict[str, Any]) -> List[Dict[str, Any]]:
         return list(state.get("trace") or []) + [entry]
@@ -109,6 +118,7 @@ def build_agent(client: Any, cfg: AgentConfig):
         )
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
+        _emit({"type": "analyze", "text": resp.text})
         return {
             "analysis": resp.text.strip(),
             "trace": _append(state, {
@@ -127,6 +137,8 @@ def build_agent(client: Any, cfg: AgentConfig):
         )
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
+        _emit({"type": "plan", "round": int(state.get("iteration") or 0) + 1,
+               "text": resp.text})
         return {
             "plan": resp.text.strip(),
             "trace": _append(state, {
@@ -147,6 +159,10 @@ def build_agent(client: Any, cfg: AgentConfig):
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
         code = extract_code(resp.text, cfg.lang)
+        _emit({"type": "code", "round": int(state.get("iteration") or 0) + 1,
+               "code": code, "finish_reason": resp.finish_reason,
+               "truncated": resp.truncated,
+               "completion_tokens": resp.usage.completion_tokens})
         return {
             "code": code,
             "iteration": int(state.get("iteration") or 0) + 1,
@@ -162,6 +178,8 @@ def build_agent(client: Any, cfg: AgentConfig):
     def run_samples(state: AgentState) -> Dict[str, Any]:
         code = state.get("code") or ""
         if not code.strip():
+            _emit({"type": "judge", "round": int(state.get("iteration") or 0),
+                   "verdict": "CE", "passed": 0, "total": len(state.get("samples") or [])})
             return {
                 "verdict": "CE",
                 "feedback": "模型没有给出可提取的代码块",
@@ -171,6 +189,8 @@ def build_agent(client: Any, cfg: AgentConfig):
         res = tools.judge(code, state.get("samples") or [], cfg.lang,
                           cfg.time_limit_s, cfg.mem_limit_mb)
         verdict = res["verdict"]
+        _emit({"type": "judge", "round": int(state.get("iteration") or 0),
+               "verdict": verdict, "passed": res["passed"], "total": res["total"]})
         return {
             "verdict": verdict,
             "feedback": tools.format_feedback(verdict, res.get("first_fail")),
@@ -190,6 +210,8 @@ def build_agent(client: Any, cfg: AgentConfig):
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
         brute, gen = extract_two(resp.text)
+        _emit({"type": "stress", "round": int(state.get("iteration") or 0),
+               "brute_found": bool(brute), "gen_found": bool(gen)})
         entry = {
             "node": "stress", "prompt": prompt, "response": resp.text,
             "reasoning": resp.reasoning, "usage": _usage(resp),
@@ -228,6 +250,8 @@ def build_agent(client: Any, cfg: AgentConfig):
         t0 = time.perf_counter()
         resp = client.chat([{"role": "user", "content": prompt}])
         kind = parse_kind(resp.text)
+        _emit({"type": "reflect", "round": int(state.get("iteration") or 0),
+               "kind": kind, "text": resp.text})
         return {
             "next_action": kind,
             "trace": _append(state, {
@@ -287,9 +311,14 @@ def build_agent(client: Any, cfg: AgentConfig):
 
 
 def run_agent(client: Any, cfg: AgentConfig, statement: str,
-              samples: List[Dict[str, str]]) -> Dict[str, Any]:
-    """Execute the graph once and return the final state."""
-    app = build_agent(client, cfg)
+              samples: List[Dict[str, str]],
+              on_event: Optional[Any] = None) -> Dict[str, Any]:
+    """Execute the graph once and return the final state.
+
+    `on_event`, when given, receives analyze/plan/code/judge/reflect/stress dicts
+    so an HTTP layer can stream progress. Inference behaviour is unchanged.
+    """
+    app = build_agent(client, cfg, on_event=on_event)
     initial: AgentState = {
         "statement": statement,
         "samples": samples,

@@ -278,10 +278,20 @@ python eval/solve_new.py --problem /tmp/my_problem.json --backend vllm
 
 **前端能力**（`serve/static/index.html`）：
 
+- **双后端并存**：`本地 1.5B（免费，single_turn）` 与 `强模型 deepseek-v4.1-flash（付费，multi_turn 工作流）`；
+  选强模型时页面显示 **预计 ¥0.01–0.1 / 上限约 ¥0.6** 的费用提示，并强制勾选「我知道这会花钱」才能提交，
+  页头实时显示「本次会话已花费 ¥X.XXXX」；
 - **样例输入两种方式**：简单模式直接粘贴题目页 Example 的 Input / Output 原文（无需转义换行），
   前端自动拼成后端需要的 `[{"input","output"}]`；高级模式保留原始 JSON，可放多组样例；
 - **语言选择**：Python 3 / C++17，随请求以 `lang` 传给 `/solve`，prompt、代码抽取、沙箱判题
   全部按所选语言执行。
+
+**实测两条路径**（同一道 A+B，`max_iter=1`）：
+
+| 后端 | 事件 | 耗时 | 结果 | 费用 |
+|---|---|---|---:|---:|
+| 本地 1.5B | round_start / token×170 / code / judge / done | 3.1 s | RE | ¥0（本地推理） |
+| 强模型 | analyze / plan / code / judge / done | 20.6 s | **AC** | **¥0.0201**（678 输入 + 2341 输出 token） |
 
 > ⚠️ **C++ 是未验证路径**：学生模型只在 Python 上训练与评测（P5 拒绝采样仅 Python，
 > P6 的失败分析也全基于 Python）。切到 C++ 时格式与正确率都会明显变差，属预期行为。
