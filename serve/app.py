@@ -77,6 +77,39 @@ def get_client() -> VLLMClient:
     return _client
 
 
+TRACE_DIR = os.path.join(PROJECT_ROOT, "runs", "new_problem")
+
+
+def _slugify(text: str) -> str:
+    import re  # noqa: PLC0415
+    words = re.findall(r"[A-Za-z0-9]+", (text or "").lower())[:6]
+    return "-".join(words) or "problem"
+
+
+def save_web_trace(model: str, statement: str, samples: list, lang: str,
+                   final: dict, usage: dict, cost: float | None,
+                   elapsed_s: float) -> str:
+    """Keep the last web run on disk so it can be re-run / inspected (runs/ is gitignored)."""
+    import re  # noqa: PLC0415
+    os.makedirs(TRACE_DIR, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    name = f"web_{model}_{stamp}_{_slugify(statement)[:40]}.json"
+    path = os.path.join(TRACE_DIR, name)
+    payload = {
+        "source": "web", "model": model, "lang": lang,
+        "statement": statement, "samples": samples,
+        "verdict": final.get("verdict"), "rounds": final.get("iteration"),
+        "code": final.get("code"), "trace": final.get("trace"),
+        "usage": usage, "cost": cost, "elapsed_s": round(elapsed_s, 1),
+    }
+    try:
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, ensure_ascii=False, indent=2)
+    except OSError:
+        return ""
+    return path
+
+
 def build_strong_client():
     """Paid backend: deepseek-v4.1-flash from .env, thinking on, one client per request.
 
@@ -195,6 +228,11 @@ async def solve(req: SolveRequest):
                 prompt_tokens = int(stats.get("prompt_tokens") or 0)
                 completion_tokens = int(stats.get("completion_tokens") or 0)
                 cost = _record_cost(prompt_tokens, completion_tokens)
+                elapsed = time.perf_counter() - started
+                save_web_trace("strong", statement, samples, req.lang, final,
+                               {"prompt_tokens": prompt_tokens,
+                                "completion_tokens": completion_tokens},
+                               cost, elapsed)
                 push({"type": "done",
                       "model": "strong", "backend_model": strong.model,
                       "verdict": final.get("verdict"),
@@ -208,11 +246,13 @@ async def solve(req: SolveRequest):
                       "cost": cost,
                       "usage": {"prompt_tokens": prompt_tokens,
                                 "completion_tokens": completion_tokens},
-                      "wall_ms": round((time.perf_counter() - started) * 1000, 1)})
+                      "wall_ms": round(elapsed * 1000, 1)})
                 return
 
             final = run_single_turn(get_client(), cfg, statement, samples,
                                     judge=sandbox.judge, on_event=push)
+            elapsed = time.perf_counter() - started
+            save_web_trace("local", statement, samples, req.lang, final, {}, None, elapsed)
             push({"type": "done",
                   "model": "local", "backend_model": MODEL,
                   "verdict": final["verdict"],
@@ -224,7 +264,7 @@ async def solve(req: SolveRequest):
                   "stop_reason": final["stop_reason"],
                   "code": final["code"],
                   "cost": None,
-                  "wall_ms": round((time.perf_counter() - started) * 1000, 1)})
+                  "wall_ms": round(elapsed * 1000, 1)})
         except Exception as exc:  # noqa: BLE001
             push({"type": "error", "message": f"{type(exc).__name__}: {exc}"})
 
