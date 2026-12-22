@@ -140,6 +140,19 @@ python eval/p6_train_recall.py --n 20 --seed 7
 python eval/screen_checkpoints.py --run-dir outputs/<run> --include-final
 ```
 
+试一道**不在数据集里**的新题（强模型 + multi_turn 工作流，只用你给的样例判题）：
+
+```bash
+# 题目 JSON：{"statement": "...", "samples": [{"input": "1 2\n", "output": "3\n"}]}
+python eval/solve_new.py --problem /tmp/my_problem.json --max-iter 3
+
+# 免费预演（本地 vLLM，不花钱）
+python eval/solve_new.py --problem /tmp/my_problem.json --backend vllm
+```
+
+输出：每轮的思路 / 代码 / 样例判题，外加真实 token 用量与按 `.env` 单价折算的费用；
+完整轨迹写到 `runs/new_problem/*.json`。
+
 ---
 
 ## 4. 环境要求
