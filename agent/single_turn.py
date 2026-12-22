@@ -53,7 +53,7 @@ def run_single_turn(client: Any, cfg: AgentConfig, statement: str,
         iteration += 1
         emit({"type": "round_start", "round": iteration,
               "max_iter": int(cfg.max_iter)})
-        prompt = single_turn_prompt(statement, samples, feedback)
+        prompt = single_turn_prompt(statement, samples, feedback, lang=cfg.lang)
         started = time.perf_counter()
         chat_kwargs: Dict[str, Any] = {}
         if on_event is not None:

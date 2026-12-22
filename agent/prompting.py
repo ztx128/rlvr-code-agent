@@ -19,11 +19,25 @@ from .graph import format_samples
 INSTRUCTION = ("## 要求\n先用一两句话说明思路，再给出完整、可直接运行的 Python 3 代码块"
                "（从 stdin 读入，向 stdout 输出）。")
 
+# The student model was trained only on Python (P5 rejection sampling is
+# Python-only), so `lang="cpp"` is an explicit, documented degradation: the
+# prompt asks for C++17 but the model's competence there is unmeasured.
+INSTRUCTIONS = {
+    "python": INSTRUCTION,
+    "cpp": ("## 要求\n先用一两句话说明思路，再给出完整、可直接运行的 C++17 代码块"
+            "（从 stdin 读入，向 stdout 输出）。"),
+}
+
 
 def single_turn_prompt(statement: str, samples: Sequence[Dict[str, str]],
-                       feedback: Optional[str] = None) -> str:
-    """The one prompt the student model ever sees (plus optional retry feedback)."""
-    text = f"{statement}\n\n## 样例\n{format_samples(list(samples))}\n\n{INSTRUCTION}"
+                       feedback: Optional[str] = None, lang: str = "python") -> str:
+    """The one prompt the student model ever sees (plus optional retry feedback).
+
+    `lang="python"` is byte-identical to the prompt the SFT data was built with
+    (tests/test_sft.py pins this); other values switch the requested language.
+    """
+    instruction = INSTRUCTIONS.get(lang, INSTRUCTION)
+    text = f"{statement}\n\n## 样例\n{format_samples(list(samples))}\n\n{instruction}"
     if feedback:
         text += f"\n\n## 上一轮失败信息\n{feedback}"
     return text

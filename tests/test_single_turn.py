@@ -48,6 +48,43 @@ class TestPromptUse(unittest.TestCase):
         self.assertIn("上一轮失败信息", second)
 
 
+class TestLanguageRouting(unittest.TestCase):
+    """The UI can ask for Python or C++17; both must reach prompt + extractor."""
+
+    CPP_GOOD = (
+        "思路：读入两个整数相加\n\n```cpp\n#include <iostream>\n"
+        "int main(){long long a,b;std::cin>>a>>b;std::cout<<a+b<<'\\n';}\n```"
+    )
+
+    def test_cpp_prompt_asks_for_cpp17(self):
+        client = MockClient([self.CPP_GOOD])
+        run_single_turn(client, cfg(lang="cpp"), STATEMENT, SAMPLES)
+        sent = client.calls[0]["messages"][-1]["content"]
+        self.assertIn("C++17", sent)
+        self.assertNotIn(INSTRUCTION, sent)
+
+    def test_python_prompt_unchanged(self):
+        client = MockClient([GOOD])
+        run_single_turn(client, cfg(lang="python"), STATEMENT, SAMPLES)
+        sent = client.calls[0]["messages"][-1]["content"]
+        self.assertEqual(sent, single_turn_prompt(STATEMENT, SAMPLES))
+        self.assertIn("Python 3", sent)
+
+    def test_cpp_code_block_is_extracted_and_judged(self):
+        client = MockClient([self.CPP_GOOD])
+        seen = {}
+
+        def fake_judge(code, samples, lang, tl, mem):
+            seen["code"], seen["lang"] = code, lang
+            return {"verdict": "AC", "passed": 1, "total": 1}
+
+        final = run_single_turn(client, cfg(lang="cpp"), STATEMENT, SAMPLES,
+                                judge=fake_judge)
+        self.assertTrue(final["solved"])
+        self.assertIn("#include <iostream>", final["code"])
+        self.assertEqual(seen["lang"], "cpp")
+
+
 class TestLoop(unittest.TestCase):
     def test_single_call_when_first_answer_passes(self):
         client = MockClient([GOOD])

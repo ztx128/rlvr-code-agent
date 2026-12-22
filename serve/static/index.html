@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>cp-agent · 单轮解题演示</title>
+<title>rlvr-code-agent · 单轮解题演示</title>
 <style>
   :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;
         --accent:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;}
@@ -15,38 +15,43 @@
   .pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   .pill.ok{color:var(--ok);border-color:#238636}
   .pill.bad{color:var(--bad);border-color:#da3633}
-  main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:0;height:calc(100vh - 57px)}
+  main{display:grid;grid-template-columns:minmax(340px,440px) 1fr;height:calc(100vh - 57px)}
   .left{border-right:1px solid var(--line);padding:16px;overflow:auto}
   .right{padding:16px 20px;overflow:auto}
   label{display:block;font-size:12px;color:var(--dim);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
   textarea{width:100%;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
-  #statement{height:190px}
-  #samples{height:150px}
-  .row{display:flex;gap:10px;align-items:center;margin-top:14px}
+  #statement{height:170px}
+  .tabbar{display:flex;gap:8px;margin-top:6px}
+  .tab{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+  .tab.active{background:#21262d;color:var(--fg);border-color:#58a6ff}
+  .row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
   select,button{background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px}
   button.primary{background:#238636;border-color:#2ea043;font-weight:600;cursor:pointer}
   button.primary:disabled{opacity:.55;cursor:default}
   .hint{font-size:12px;color:var(--dim);margin-top:8px}
+  .warnbox{display:none;margin-top:8px;padding:8px 10px;border:1px solid #9e6a03;background:rgba(210,153,34,.12);color:var(--warn);border-radius:8px;font-size:12px}
+  .warnbox.show{display:block}
   .round{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden;background:var(--panel)}
   .round h3{margin:0;padding:9px 13px;font-size:13px;background:#1c2128;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
   .round .body{padding:12px 13px}
   .stream{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9d1d9;max-height:260px;overflow:auto;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px}
-  pre.code{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0;max-height:300px;overflow:auto}
+  pre.code{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0;max-height:320px;overflow:auto}
   .badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;letter-spacing:.03em}
   .badge.AC{background:rgba(63,185,80,.15);color:var(--ok)}
   .badge.WA,.badge.RE,.badge.TLE,.badge.CE{background:rgba(248,81,73,.15);color:var(--bad)}
   .meta{font-size:11.5px;color:var(--dim)}
   .empty{color:var(--dim);text-align:center;padding:60px 0}
   .statusbar{position:sticky;top:0;background:var(--bg);padding:0 0 10px;font-size:12px;color:var(--dim);z-index:2}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 </head>
 <body>
 <header>
-  <h1>cp-agent · 单轮解题演示</h1>
+  <h1>rlvr-code-agent · 单轮解题演示</h1>
   <span class="pill" id="modelPill">model</span>
   <span class="pill" id="healthPill">checking…</span>
   <span class="spacer"></span>
-  <span class="meta">流水线：single_turn · 最多重试 <b>3</b> 轮</span>
+  <span class="meta">单轮管线 · 最多 3 轮重试</span>
 </header>
 
 <main>
@@ -54,14 +59,42 @@
     <label for="statement">题面</label>
     <textarea id="statement">输入两个整数 a 和 b（同一行或分行均可），输出它们的和。</textarea>
 
-    <label for="samples">样例测试（JSON 数组，用于判题与反馈）</label>
-    <textarea id="samples">[
+    <label>样例测试</label>
+    <div class="tabbar">
+      <button class="tab active" id="tabSimple">简单模式（粘贴 Example）</button>
+      <button class="tab" id="tabJson">高级模式（JSON）</button>
+    </div>
+
+    <!-- simple mode: paste raw CF "Example" text, no escaping needed -->
+    <div id="paneSimple">
+      <div class="grid2">
+        <div>
+          <label for="sampleIn">Example · Input</label>
+          <textarea id="sampleIn" placeholder="1 2">1 2</textarea>
+        </div>
+        <div>
+          <label for="sampleOut">Example · Output</label>
+          <textarea id="sampleOut" placeholder="3">3</textarea>
+        </div>
+      </div>
+      <div class="hint">直接从题目页复制 Example 的 Input / Output 即可，换行与空格原样保留；
+        需要多个样例时切到高级模式。</div>
+    </div>
+
+    <!-- advanced mode: the raw backend shape -->
+    <div id="paneJson" style="display:none">
+      <textarea id="samplesJson" style="height:150px">[
   {"input": "1 2\n", "output": "3\n"},
   {"input": "10\n20\n", "output": "30\n"}
 ]</textarea>
-    <div class="hint">每轮失败后会把判题反馈追加到同一 prompt 再试；点开始即可看到逐轮过程。</div>
+      <div class="hint">后端原样接收 <code>[{"input": "...", "output": "..."}]</code>，可放多个样例。</div>
+    </div>
 
     <div class="row">
+      <select id="langSel">
+        <option value="python" selected>Python 3</option>
+        <option value="cpp">C++17</option>
+      </select>
       <select id="maxIter">
         <option value="1">1 轮</option>
         <option value="2">2 轮</option>
@@ -69,6 +102,11 @@
       </select>
       <button class="primary" id="runBtn">开始解题</button>
       <button id="clearBtn">清空</button>
+    </div>
+
+    <div class="warnbox" id="cppWarn">
+      ⚠️ 当前学生模型只在 <b>Python</b> 上训练与验证过（P5 拒绝采样仅 Python，P6 的失败分析也基于 Python）。
+      切到 C++ 时格式与正确率都会明显变差，这属于预期行为，不是服务故障。
     </div>
     <div class="hint" id="errHint" style="color:var(--bad)"></div>
   </section>
@@ -81,8 +119,8 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const esc = (s) => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 
+// ---------------------------------------------------------------- health
 async function refreshHealth(){
   try{
     const r = await fetch('/health');
@@ -99,6 +137,41 @@ async function refreshHealth(){
 refreshHealth();
 setInterval(refreshHealth, 15000);
 
+// ---------------------------------------------------------------- modes
+let sampleMode = 'simple';
+function setMode(mode){
+  sampleMode = mode;
+  const simple = mode === 'simple';
+  $('tabSimple').classList.toggle('active', simple);
+  $('tabJson').classList.toggle('active', !simple);
+  $('paneSimple').style.display = simple ? '' : 'none';
+  $('paneJson').style.display = simple ? 'none' : '';
+  if (simple) $('statementInput');
+}
+$('tabSimple').onclick = () => setMode('simple');
+$('tabJson').onclick = () => setMode('json');
+
+// C++ is an untested path for this model — say so in the UI.
+$('langSel').onchange = () => {
+  $('cppWarn').classList.toggle('show', $('langSel').value === 'cpp');
+};
+
+// ---------------------------------------------------------------- samples
+function buildSamples(){
+  if (sampleMode === 'json'){
+    const raw = ($('samplesJson').value || '').trim();
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);            // throws -> caught by caller
+    if (!Array.isArray(parsed)) throw new Error('JSON 必须是数组');
+    return parsed.map(s => ({input: String(s.input ?? ''), output: String(s.output ?? '')}));
+  }
+  const input = $('sampleIn').value;
+  const output = $('sampleOut').value;
+  if (!input.trim() && !output.trim()) return [];
+  return [{input: input, output: output}];     // raw text, no escaping
+}
+
+// ---------------------------------------------------------------- rounds
 function addRound(n){
   const div = document.createElement('div');
   div.className = 'round';
@@ -117,27 +190,43 @@ function addRound(n){
 
 function setStatus(t){ $('statusbar').textContent = t; }
 
-$('clearBtn').onclick = () => { $('rounds').innerHTML = '<div class="empty">提交题面后，这里会实时显示每一轮的过程</div>'; setStatus('就绪'); };
+$('clearBtn').onclick = () => {
+  $('rounds').innerHTML = '<div class="empty">提交题面后，这里会实时显示每一轮的过程</div>';
+  setStatus('就绪');
+};
 
+// ---------------------------------------------------------------- submit
 $('runBtn').onclick = async () => {
   const btn = $('runBtn');
   $('errHint').textContent = '';
-  let samples = [];
-  try { samples = JSON.parse($('samples').value || '[]'); }
-  catch(e){ $('errHint').textContent = '样例 JSON 解析失败：' + e.message; return; }
 
+  let samples;
+  try { samples = buildSamples(); }
+  catch (e) {
+    $('errHint').textContent = (sampleMode === 'json' ? '样例 JSON 解析失败：' : '样例解析失败：') + e.message;
+    return;
+  }
+  if (!samples.length){
+    $('errHint').textContent = '请至少填写一组样例（判题需要）；只想要生成代码可以留空题面外的其他字段，但沙箱需要样例才能判分。';
+    return;
+  }
+  const statement = $('statement').value;
+  if (!statement.trim()){ $('errHint').textContent = '题面不能为空'; return; }
+
+  const lang = $('langSel').value;
   const body = {
-    statement: $('statement').value,
+    statement: statement,
     samples: samples,
     max_iter: parseInt($('maxIter').value, 10),
-    lang: 'python'
+    lang: lang
   };
-  if (!body.statement.trim()){ $('errHint').textContent = '题面不能为空'; return; }
 
   btn.disabled = true;
   $('rounds').innerHTML = '<div class="empty">连接推理服务…</div>';
   const t0 = performance.now();
   let ttft = null;
+  let turn = '';
+
   try{
     const resp = await fetch('/solve', {
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
@@ -147,7 +236,6 @@ $('runBtn').onclick = async () => {
     const reader = resp.body.getReader();
     const dec = new TextDecoder();
     let buf = '';
-    let turn = '';
     while(true){
       const {value, done} = await reader.read();
       if(done) break;
@@ -176,7 +264,7 @@ $('runBtn').onclick = async () => {
     } else if(ev.type === 'token'){
       const el = $('r' + turn + '-stream');
       if(el){ el.textContent += ev.text; el.scrollTop = el.scrollHeight; }
-      if(ttft === null){ ttft = performance.now() - t0; }
+      if(ttft === null) ttft = performance.now() - t0;
     } else if(ev.type === 'code'){
       const pre = $('r' + turn + '-code');
       pre.style.display = 'block';

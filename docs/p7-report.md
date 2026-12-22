@@ -91,6 +91,9 @@ OK   stream ttft=40ms total=56ms usage={'prompt_tokens': 43, 'completion_tokens'
 }
 ```
 
+`lang` 支持 `python`（默认）与 `cpp`：它会同时影响 **prompt 中的语言要求**（`agent/prompting.py`
+的 `INSTRUCTIONS`）、**代码块抽取**（```python vs ```cpp）与**沙箱判题语言**（Python 3 / C++17）。
+
 响应为 `text/event-stream`，事件序列：
 
 | 事件 | 字段 | 含义 |
@@ -158,10 +161,23 @@ OK   stream ttft=40ms total=56ms usage={'prompt_tokens': 43, 'completion_tokens'
 
 `serve/static/index.html`（零依赖单文件）：
 
-- 左栏：题面 textarea + 样例 JSON + 轮数选择；
+- 左栏：题面 textarea；**样例两种输入方式**——简单模式（粘贴 Example 的 Input / Output 原文，
+  换行与空格原样保留，前端拼成 JSON）、高级模式（原始 JSON，可放多组样例）；
+- **语言选择**：Python 3 / C++17（选 C++ 时页面显式提示"模型只在 Python 上训练过"）；
 - 右栏：每轮一个卡片，实时 token 流、抽取到的代码、判题徽章（AC/WA/RE/TLE/CE）；
 - 顶栏：vLLM 健康状态（15 s 轮询）；
 - 状态行：总耗时 / 轮数 / 最终判定 / TTFT。
+
+**语言路径实测**（同一道 A+B，`max_iter=1`）：
+
+| `lang` | 模型输出 | 判题 |
+|---|---|---|
+| `python` | `# 读取用户输入的两个整数 / a = int(input())` | RE（因为两次 `input()` 读一行两个数） |
+| `cpp` | `#include <iostream>` | **AC 1/1** |
+
+注意：`cpp` 的 AC 只说明"语言参数贯通、沙箱支持 C++17"，不说明模型具备 C++ 能力——
+学生模型**只在 Python 上训练与评测**（P5 拒绝采样仅 Python，P6 失败分析也全基于 Python），
+C++ 表现差属预期，不需要当成 bug 修。
 
 SSE 解析用 `fetch` + `ReadableStream` 手写（不引入第三方库）。
 

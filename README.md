@@ -263,6 +263,17 @@ python eval/screen_checkpoints.py --run-dir outputs/<run> --include-final
 
 > 以下数字全部来自 `eval/p7_bench.py` 对运行中的服务实测，原始记录见 `runs/p7_bench*.json`。
 
+**前端能力**（`serve/static/index.html`）：
+
+- **样例输入两种方式**：简单模式直接粘贴题目页 Example 的 Input / Output 原文（无需转义换行），
+  前端自动拼成后端需要的 `[{"input","output"}]`；高级模式保留原始 JSON，可放多组样例；
+- **语言选择**：Python 3 / C++17，随请求以 `lang` 传给 `/solve`，prompt、代码抽取、沙箱判题
+  全部按所选语言执行。
+
+> ⚠️ **C++ 是未验证路径**：学生模型只在 Python 上训练与评测（P5 拒绝采样仅 Python，
+> P6 的失败分析也全基于 Python）。切到 C++ 时格式与正确率都会明显变差，属预期行为。
+> 服务层支持 C++ 是为了验证"语言参数贯通"，不代表模型具备 C++ 能力。
+
 <!-- P7_BENCH_START -->
 **部署**：vLLM 0.8.5（OpenAI 兼容，端口 8001）+ FastAPI（端口 8000）+ 有界并发沙箱。
 硬件：RTX 4060 Laptop **8 GiB**。启动到可用约 **25 s**，显存占用 **5212 MiB**。
