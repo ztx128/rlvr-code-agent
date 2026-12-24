@@ -23,6 +23,10 @@ MAX_SEQS="${MAX_NUM_SEQS:-8}"
 VLLM_PY="${VLLM_PY:-$HOME/venvs/vllm/bin/python}"
 export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 export VLLM_USE_V1="${VLLM_USE_V1:-0}"
+# The model weights are cached locally; without this, vLLM calls the Hub for
+# metadata at startup and fails whenever the network/proxy is unavailable.
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
 
 if [ ! -x "$VLLM_PY" ]; then
   echo "vLLM venv missing: $VLLM_PY (run bash scripts/install_vllm.sh)" >&2

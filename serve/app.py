@@ -158,7 +158,9 @@ def health() -> Dict[str, Any]:
     vllm_ok = False
     vllm_detail: Any = None
     try:
-        r = requests.get(f"{VLLM_URL}/models", timeout=3)
+        session = requests.Session()
+        session.trust_env = False      # localhost must never go through an http_proxy
+        r = session.get(f"{VLLM_URL}/models", timeout=3)
         vllm_ok = r.status_code == 200
         vllm_detail = [m.get("id") for m in r.json().get("data", [])]
     except Exception as exc:  # noqa: BLE001
