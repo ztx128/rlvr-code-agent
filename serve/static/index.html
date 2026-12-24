@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>rlvr-code-agent · 单轮解题演示</title>
+<title>rlvr-code-agent · 解题演示</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230d1117%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 text-anchor=%27middle%27 fill=%27%2358a6ff%27%3E%7B%7D%3C/text%3E%3C/svg%3E">
 <style>
   :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;
         --accent:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--money:#d2a8ff;}
@@ -37,8 +38,40 @@
   .round{border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden;background:var(--panel)}
   .round h3{margin:0;padding:9px 13px;font-size:13px;background:#1c2128;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
   .round .body{padding:12px 13px}
-  .stream{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9d1d9;max-height:260px;overflow:auto;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px}
-  pre.code{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0;max-height:320px;overflow:auto}
+
+  /* --- rendered markdown (思路 / plan / 反思) --- */
+  .md{
+    background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+    max-height:340px;overflow:auto;color:#c9d1d9;font-size:13px;line-height:1.65;
+    word-break:break-word;
+  }
+  .md > :first-child{margin-top:0}
+  .md > :last-child{margin-bottom:0}
+  .md p{margin:0 0 8px}
+  .md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:12px 0 6px;font-size:13.5px;color:var(--fg);font-weight:600}
+  .md ul,.md ol{margin:4px 0 8px;padding-left:22px}
+  .md li{margin:2px 0}
+  .md li > p{margin:0}
+  .md code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+           background:#1c2128;border:1px solid #2d333b;border-radius:4px;padding:1px 5px;color:#e6edf3}
+  .md pre{margin:8px 0;background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto}
+  .md pre code{background:transparent;border:0;padding:0;font-size:12px;line-height:1.55}
+  .md blockquote{margin:6px 0;padding-left:10px;border-left:3px solid var(--line);color:var(--dim)}
+  .md table{border-collapse:collapse;margin:8px 0}
+  .md th,.md td{border:1px solid var(--line);padding:4px 8px;font-size:12px}
+  .md strong{color:var(--fg)}
+  .md a{color:var(--accent)}
+  .md hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+
+  /* --- code block + copy button --- */
+  .codebox{position:relative;margin-top:10px}
+  .codebox pre.code{margin-top:0;padding-right:72px}
+  pre.code{white-space:pre-wrap;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:340px;overflow:auto}
+  .copybtn{position:absolute;top:8px;right:8px;z-index:2;background:#21262d;border:1px solid var(--line);
+           color:var(--dim);border-radius:6px;padding:3px 10px;font-size:11.5px;cursor:pointer;line-height:1.5}
+  .copybtn:hover{color:var(--fg);border-color:#58a6ff}
+  .copybtn.copied{color:var(--ok);border-color:#238636}
+
   .badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;letter-spacing:.03em}
   .badge.AC{background:rgba(63,185,80,.15);color:var(--ok)}
   .badge.WA,.badge.RE,.badge.TLE,.badge.CE{background:rgba(248,81,73,.15);color:var(--bad)}
@@ -100,10 +133,12 @@
         <option value="python" selected>Python 3</option>
         <option value="cpp">C++17</option>
       </select>
-      <select id="maxIter">
+      <select id="maxIter" title="最多重试轮数（1–5）">
         <option value="1">1 轮</option>
         <option value="2">2 轮</option>
         <option value="3" selected>3 轮（默认）</option>
+        <option value="4">4 轮</option>
+        <option value="5">5 轮</option>
       </select>
       <button class="primary" id="runBtn">开始解题</button>
       <button id="clearBtn">清空</button>
@@ -111,7 +146,7 @@
 
     <div class="warnbox" id="costWarn">
       💰 <b>即将调用付费 API</b>（deepseek-v4.1-flash，multi_turn 工作流）。<br>
-      预计每次 <b>¥0.01 – ¥0.1</b>，最坏情况下限约 <b>¥0.6</b>（3 轮 × 8192 token 封顶）。
+      预计每次 <b>¥0.01 – ¥0.1</b>，最坏情况下限约 <b id="costCap">¥0.6</b>（<span id="costRounds">3</span> 轮 × 8192 token 封顶，随所选轮数变化）。
       <label><input type="checkbox" id="costAck"> 我知道这会花钱，继续使用强模型</label>
     </div>
 
@@ -128,9 +163,41 @@
   </section>
 </main>
 
+<!-- light markdown rendering: marked + DOMPurify from cdnjs; if the CDN is
+     unreachable the page falls back to showing escaped plain text. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let sessionCost = 0.0;      // paid-backend spend for this page session
+
+// ---------------------------------------------------------------- markdown
+function renderMarkdown(el, source){
+  if (window.marked && window.DOMPurify){
+    try{
+      el.innerHTML = DOMPurify.sanitize(marked.parse(source || '', {breaks: true, gfm: true}));
+      return;
+    }catch(e){ /* fall through to plain text */ }
+  }
+  el.textContent = source || '';
+}
+
+// per-round raw markdown buffers (streaming tokens and plan/reflect text)
+const mdBuf = {};
+const mdRaf = {};
+function mdAppend(n, text){
+  mdBuf[n] = (mdBuf[n] || '') + text;
+  const el = $('r' + n + '-stream');
+  if (el){ el.style.display = 'block'; }
+  if (mdRaf[n]) return;
+  mdRaf[n] = requestAnimationFrame(() => {
+    mdRaf[n] = null;
+    const target = $('r' + n + '-stream');
+    if (!target) return;
+    renderMarkdown(target, mdBuf[n] || '');
+    target.scrollTop = target.scrollHeight;
+  });
+}
 
 // ---------------------------------------------------------------- health
 async function refreshHealth(){
@@ -183,6 +250,15 @@ function updateRunState(){
   $('runBtn').disabled = !acked;
   $('runBtn').title = acked ? '' : '请先勾选"我知道这会花钱"';
 }
+function updateCostHint(){
+  const n = parseInt($('maxIter').value, 10) || 3;
+  // ~¥0.2 per round is the conservative 8192-token completion cap at ¥8/M plus prompt overhead
+  $('costRounds').textContent = String(n);
+  $('costCap').textContent = '¥' + (n * 0.2).toFixed(1);
+}
+$('maxIter').onchange = updateCostHint;
+updateCostHint();
+
 $('modelSel').onchange = syncModelUI;
 $('costAck').onchange = updateRunState;
 $('langSel').onchange = () => {
@@ -211,6 +287,42 @@ function buildSamples(){
   return [{input: input, output: output}];
 }
 
+// ---------------------------------------------------------------- copy
+function copyText(text){
+  if (navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+$('rounds').addEventListener('click', (e) => {
+  const btn = e.target.closest('.copybtn');
+  if (!btn) return;
+  const pre = document.getElementById(btn.dataset.target);
+  if (!pre) return;
+  copyText(pre.textContent || '').then((ok) => {
+    if (!ok) return;
+    btn.textContent = '已复制';
+    btn.classList.add('copied');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => {
+      btn.textContent = '复制';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+});
+
 // ---------------------------------------------------------------- rounds
 function ensureRound(n){
   let div = $('round-' + n);
@@ -220,8 +332,11 @@ function ensureRound(n){
   div.id = 'round-' + n;
   div.innerHTML = `<h3>第 ${n} 轮 <span class="meta" id="r${n}-status">进行中…</span></h3>
     <div class="body">
-      <div class="stream" id="r${n}-stream" style="display:none"></div>
-      <pre class="code" id="r${n}-code" style="display:none"></pre>
+      <div class="stream md" id="r${n}-stream" style="display:none"></div>
+      <div class="codebox" id="r${n}-codebox" style="display:none">
+        <button class="copybtn" type="button" data-target="r${n}-code" title="复制完整代码">复制</button>
+        <pre class="code" id="r${n}-code"></pre>
+      </div>
       <div id="r${n}-judge" style="margin-top:10px"></div>
     </div>`;
   const holder = $('rounds');
@@ -230,16 +345,9 @@ function ensureRound(n){
   div.scrollIntoView({behavior:'smooth', block:'end'});
   return div;
 }
-function appendStream(n, text){
-  const el = $('r' + n + '-stream');
-  el.style.display = 'block';
-  el.textContent += text;
-  el.scrollTop = el.scrollHeight;
-}
 function showCode(n, code){
-  const pre = $('r' + n + '-code');
-  pre.style.display = 'block';
-  pre.textContent = code || '（没有抽取到代码块）';
+  $('r' + n + '-codebox').style.display = 'block';
+  $('r' + n + '-code').textContent = code || '（没有抽取到代码块）';
 }
 function showJudge(n, ev){
   const box = $('r' + n + '-judge');
@@ -280,6 +388,10 @@ $('runBtn').onclick = async () => {
     lang: $('langSel').value,
     model: strong ? 'strong' : 'local'
   };
+
+  // reset per-run markdown buffers
+  Object.keys(mdBuf).forEach(k => delete mdBuf[k]);
+  Object.keys(mdRaf).forEach(k => { cancelAnimationFrame(mdRaf[k]); delete mdRaf[k]; });
 
   const btn = $('runBtn');
   btn.disabled = true;
@@ -323,16 +435,16 @@ $('runBtn').onclick = async () => {
       setStatus(`第 ${ev.round}/${ev.max_iter} 轮 · 生成中`);
     } else if(ev.type === 'token'){
       turn = ev.round; ensureRound(ev.round);
-      appendStream(ev.round, ev.text);
+      mdAppend(ev.round, ev.text);
       if(ttft === null) ttft = performance.now() - t0;
     } else if(ev.type === 'analyze'){
       // multi-turn graph: analysis arrives before the first plan
       ensureRound(1);
-      appendStream(1, '');  // keep layout; analysis is shown collapsed below
       $('r1-status').textContent = '分析完成';
     } else if(ev.type === 'plan'){
       const n = ev.round || 1; ensureRound(n);
-      appendStream(n, (n === 1 ? '【思路 / plan】\n' : '\n【新思路 / plan】\n') + (ev.text || ''));
+      const header = (n === 1 ? '**思路 / plan**\n\n' : '\n\n**新思路 / plan**\n\n');
+      mdAppend(n, header + (ev.text || '') + '\n\n');
       $('r' + n + '-status').textContent = '生成代码中…';
     } else if(ev.type === 'code'){
       const n = ev.round || 1; ensureRound(n);
@@ -344,11 +456,11 @@ $('runBtn').onclick = async () => {
       showJudge(n, ev);
     } else if(ev.type === 'reflect'){
       const n = ev.round || 1; ensureRound(n);
-      appendStream(n, `\n【反思 / ${ev.kind || 'fix'}】\n` + (ev.text || ''));
+      mdAppend(n, `\n\n**反思 / ${ev.kind || 'fix'}**\n\n` + (ev.text || '') + '\n\n');
       $('r' + n + '-status').textContent = '反思完成';
     } else if(ev.type === 'stress'){
       const n = ev.round || 1; ensureRound(n);
-      appendStream(n, `\n【对拍】brute=${ev.brute_found} gen=${ev.gen_found}\n`);
+      mdAppend(n, `\n\n**对拍** brute=${ev.brute_found} gen=${ev.gen_found}\n`);
     } else if(ev.type === 'done'){
       const secs = ((performance.now() - t0)/1000).toFixed(1);
       const cls = ev.verdict === 'AC' ? 'AC' : ev.verdict;
